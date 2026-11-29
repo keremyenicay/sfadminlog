@@ -934,6 +934,7 @@ tr.row-cancelreq td:first-child { box-shadow: inset 4px 0 0 var(--red); }
 #toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
 #toast.success { border-bottom: 3px solid var(--seller-green); }
 #toast.error   { border-bottom: 3px solid var(--red); }
+#toast.warning { border-bottom: 3px solid var(--sf-orange); }
 
 /* ══════════════════════════════════════
    SCROLLBAR
@@ -2691,7 +2692,8 @@ async function changeWarehouse(sid, mktId) {
         await sbPut(`ORDER_BOT_PENDING_${mktId}`, JSON.stringify(pending));
       }
     }
-    showToast('Depo iptal edildi — yeni depo seçebilirsin', 'success');
+    if (data.warning) showToast('⚠️ ' + data.warning + ' — depo panelinden kontrol et. Yeni depo seçebilirsin.', 'warning');
+    else showToast('Depo iptal edildi — yeni depo seçebilirsin', 'success');
   } catch(e) {
     showToast('Bağlantı hatası: ' + e.message, 'error');
   }
@@ -2764,10 +2766,11 @@ function setConnState(state) {
 let _toastTimer;
 function showToast(msg, type='success') {
   const el = document.getElementById('toast');
-  el.innerHTML = type === 'success' ? `✅ ${msg}` : `❌ ${msg}`;
+  if (type === 'warning') el.textContent = msg;   // depodan gelen metin → düz metin
+  else el.innerHTML = type === 'success' ? `✅ ${msg}` : `❌ ${msg}`;
   el.className = `show ${type}`;
   clearTimeout(_toastTimer);
-  _toastTimer = setTimeout(() => { el.className = ''; }, 3000);
+  _toastTimer = setTimeout(() => { el.className = ''; }, type === 'warning' ? 7000 : 3000);
 }
 
 // dirty: değişen anahtarlar (Set) — yalnızca onlar yeniden indirilir; null/Event → tam yenileme.
