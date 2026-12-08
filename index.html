@@ -1315,12 +1315,12 @@ tr.row-cancelreq td:first-child { box-shadow: inset 4px 0 0 var(--red); }
       <button class="cmd-btn" onclick="scanMessages(this)" style="background:#2563eb;color:#fff;">🔄 Mesajları Tara</button>
       <div id="msg-filter" style="display:flex;gap:6px;flex-wrap:wrap;flex:1;"></div>
     </div>
+    <div id="msg-auto-bar" style="margin-bottom:12px;"></div>
     <div style="margin-bottom:12px;">
       <input id="msg-search" type="text" placeholder="🔎 Order ID ile mesaj ara..." autocomplete="off" autocorrect="off" autocapitalize="off"
              oninput="setMsgSearch(this.value)"
              style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg1);color:var(--text);">
     </div>
-    <div id="dl-wrap" style="margin-bottom:14px;"></div>
     <div id="msg-list"></div>
     <div id="msg-empty" style="display:none;text-align:center;padding:40px 16px;color:var(--text3);font-size:14px;">Bekleyen mesaj yok. "Mesajları Tara" ile kontrol et.</div>
   </div>
@@ -3129,6 +3129,7 @@ let _msgSearch    = '';        // order id arama terimi (lowercase)
 const INTENT_META = {
   tracking:          { tr: 'Kargo Takibi',     emoji: '📦', color: '#2563eb' },
   delivery_delay:    { tr: 'Gecikme',          emoji: '⏰', color: '#d97706' },
+  not_received:      { tr: 'Teslim edildi ama almadı', emoji: '📭', color: '#dc2626' },
   cancel:            { tr: 'İptal İsteği',     emoji: '🛑', color: '#dc2626' },
   return_refund:     { tr: 'İade / Para İadesi',emoji: '↩️', color: '#dc2626' },
   damaged_wrong:     { tr: 'Hasarlı/Yanlış',   emoji: '⚠️', color: '#dc2626' },
@@ -3169,6 +3170,89 @@ function _buildTrackUrl(carrier, num, existing) {
   if (c.includes('apc') || c.includes('evri') || c.includes('hermes')) return `https://www.evri.com/track/parcel/${num}`;
   if (c.includes('epost') || c.includes('epg') || String(num).toUpperCase().startsWith('EPG')) return `https://portal.epgshipping.com/ParcelTracker/HomePageTracker`;
   return `https://parcelsapp.com/en/tracking/${num}`;
+}
+
+// ── Otomatik gönderim (sunucu: MSG_AUTO_CFG) ─────────────────────────────────
+let _autoCfg = null;
+const _AUTO_MODE = { off: '⛔ Kapalı', dry: '🧪 Deneme (göndermez)', live: '✅ Açık' };
+function _autoBadge(r) {
+  const a = r.auto || {};
+  const st = r.status || 'pending';
+  const pill = (txt, c, bg, title = '') => `<div style="margin-bottom:3px;"><span title="${_msgEsc(title)}" style="font-size:11px;font-weight:700;color:${c};background:${bg};padding:2px 7px;border-radius:6px;">${txt}</span></div>`;
+  if (st === 'sent' && a.sentAuto) return pill('🤖 Otomatik gönderildi', '#0f766e', '#ccfbf1');
+  if (st !== 'pending' || !a.eligible) return '';
+  if (a.cancelled) return pill('🤖 Otomatik iptal edildi', '#64748b', '#f1f5f9');
+  if (a.mode === 'live' && a.sendAt) return pill(`🤖 ${new Date(a.sendAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}'de otomatik gidecek`, '#0f766e', '#ccfbf1');
+  return pill('🤖 Otomatik gönderilebilirdi (deneme)', '#7c3aed', '#f3e8ff', 'Deneme modu: gerçek gönderim yok');
+}
+function _autoInfo(r) {
+  const a = r.auto; if (!a || (r.status || 'pending') !== 'pending') return '';
+  if (a.eligible && !a.cancelled) {
+    const live = a.mode === 'live' && a.sendAt;
+    return `<div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:#0f766e;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span>🤖 ${live ? `Bu yanıt <b>${new Date(a.sendAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</b>'de otomatik gönderilecek (aşağıdaki müşteri dilindeki metin).` : 'Deneme modu: kurallara uyuyor, açık olsaydı otomatik gönderilecekti.'}${r.autoSendReason ? ` <span style="color:var(--text3);">— ${_msgEsc(r.autoSendReason)}</span>` : ''}</span>
+      ${live ? `<button class="cmd-btn" style="background:#fee2e2;color:#dc2626;padding:2px 10px;font-size:11px;font-weight:700;" onclick="cancelAutoMsg('${r.mktId}','${r.id}',this)">✋ Otomatik gönderimi iptal et</button>` : ''}
+    </div>`;
+  }
+  if (a.reasons && a.reasons.length && r.analyzed) return `<div style="font-size:11px;color:var(--text3);margin-bottom:8px;">🤖 Otomatik değil: ${_msgEsc(a.reasons.join(' · '))}</div>`;
+  return '';
+}
+function _eventsBox(r) {
+  const ev = r.trackingEvents || [];
+  if (!ev.length) return '';
+  const when = r.trackingFetchedAt ? ` · ${new Date(r.trackingFetchedAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} sorgulandı` : '';
+  return `<details style="margin-bottom:8px;"><summary style="font-size:11px;color:var(--text3);cursor:pointer;">📍 Kargo hareketleri (${ev.length})${when}</summary>
+    <div style="font-size:12px;color:var(--text2);margin-top:6px;padding:8px 10px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);">${ev.map(e =>
+      `<div style="margin-bottom:3px;"><span style="color:var(--text3);font-family:monospace;font-size:11px;">${_msgEsc(String(e.at || '').replace('T', ' ').slice(0, 16))}</span> ${_msgEsc(e.text)}${e.loc ? ` <span style="color:var(--text3);">· ${_msgEsc(e.loc)}</span>` : ''}</div>`).join('')}</div></details>`;
+}
+async function loadAutoCfg() {
+  try {
+    const res = await fetch(`${getServerUrl()}/messages/auto-config`);
+    const d = await res.json();
+    if (d.ok) _autoCfg = d.config;
+  } catch (_) {}
+  renderAutoBar();
+}
+function renderAutoBar() {
+  const el = document.getElementById('msg-auto-bar'); if (!el) return;
+  if (!_autoCfg) { el.innerHTML = ''; return; }
+  const c = _autoCfg;
+  let todayAuto = 0, waiting = 0;
+  const day = new Date().toISOString().slice(0, 10);
+  for (const q of Object.values(_msgQueues)) for (const m of Object.values(q || {})) {
+    if (m.auto?.sentAuto && m.sentAt && new Date(m.sentAt).toISOString().slice(0, 10) === day) todayAuto++;
+    if ((m.status || 'pending') === 'pending' && m.auto?.eligible && !m.auto.cancelled) waiting++;
+  }
+  const opt = k => `<option value="${k}" ${c.mode === k ? 'selected' : ''}>${_AUTO_MODE[k]}</option>`;
+  el.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--text2);">
+    <b style="color:var(--text);">🤖 Otomatik gönderim</b>
+    <select id="auto-mode" onchange="saveAutoCfg()" style="padding:4px 6px;border:1px solid var(--border);border-radius:8px;font-size:12px;">${opt('off')}${opt('dry')}${opt('live')}</select>
+    <label>Bekleme <input id="auto-delay" type="number" min="5" max="240" value="${c.delayMin}" onchange="saveAutoCfg()" style="width:52px;padding:3px 5px;border:1px solid var(--border);border-radius:6px;"> dk</label>
+    <label>Günlük en fazla <input id="auto-max" type="number" min="0" max="200" value="${c.dailyMax}" onchange="saveAutoCfg()" style="width:52px;padding:3px 5px;border:1px solid var(--border);border-radius:6px;"></label>
+    <span style="margin-left:auto;color:var(--text3);">Sadece: kargo takibi · teşekkür · ilk gecikme mesajı | bugün ${todayAuto} gönderildi · ${waiting} ${c.mode === 'live' ? 'sırada' : 'uygun'}</span>
+  </div>`;
+}
+async function saveAutoCfg() {
+  const mode = document.getElementById('auto-mode').value;
+  if (mode === 'live' && _autoCfg?.mode !== 'live' && !confirm('Otomatik gönderim AÇILSIN mı?\n\nKurallara uyan basit mesajlar bekleme süresi sonunda müşteriye gerçekten gönderilecek. Bu sürede kartlardan iptal edebilirsin.')) { renderAutoBar(); return; }
+  try {
+    const res = await fetch(`${getServerUrl()}/messages/auto-config`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, delayMin: Number(document.getElementById('auto-delay').value), dailyMax: Number(document.getElementById('auto-max').value) }) });
+    const d = await res.json();
+    if (d.ok) { _autoCfg = d.config; showCmdResult(`Otomatik gönderim: ${_AUTO_MODE[d.config.mode]}`); }
+    else showCmdResult(d.error || 'Kaydedilemedi', false);
+  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
+  renderAutoBar();
+}
+async function cancelAutoMsg(mktId, id, btn) {
+  if (btn) btn.classList.add('loading');
+  try {
+    const res = await fetch(`${getServerUrl()}/messages/auto-cancel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mktId, messageId: id }) });
+    const d = await res.json();
+    if (d.ok) { const m = _msgQueues[mktId]?.[id]; if (m) m.auto = { ...(m.auto || {}), cancelled: true, sendAt: null }; showCmdResult('Otomatik gönderim iptal edildi — mesaj elle onay bekliyor'); renderMsgPanel(); }
+    else showCmdResult(d.error || 'İptal edilemedi', false);
+  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
+  if (btn) btn.classList.remove('loading');
 }
 
 function _orderBox(r) {
@@ -3217,7 +3301,7 @@ function toggleMsgPanel() {
   btn.style.display     = _msgPanelOpen ? 'none'  : '';
   backBtn.style.display = _msgPanelOpen ? 'flex'  : 'none';
   if (logoText) logoText.innerHTML = _msgPanelOpen ? 'Müşteri <span>Mesajları</span>' : 'Seller<span>Flash</span>';
-  if (_msgPanelOpen) loadMsgQueues().then(renderMsgPanel);
+  if (_msgPanelOpen) { loadMsgQueues().then(renderMsgPanel); loadAutoCfg(); }
 }
 
 async function loadMsgQueues() {
@@ -3228,11 +3312,6 @@ async function loadMsgQueues() {
       const q = await sbGet(`MSG_${mktId}`);
       _msgQueues[mktId] = (q && typeof q === 'object') ? q : {};
     } catch (e) { _msgQueues[mktId] = {}; }
-    try {
-      const d = await sbGet(`DELAY_MSG_${mktId}`);
-      _delayRecs[mktId] = (d && typeof d === 'object') ? d : {};
-    } catch (e) { _delayRecs[mktId] = {}; }
-    if (!_dlStoreNames[mktId]) _dlStoreNames[mktId] = await fetchStoreName(mktId).catch(() => `Mağaza ${mktId}`);
   }
   refreshMsgBadge();
 }
@@ -3244,7 +3323,7 @@ function _pendingCount() {
       if ((_msgQueues[mktId][id].status || 'pending') === 'pending') n++;
     }
   }
-  return n + _dlPendingCount();
+  return n;
 }
 
 function refreshMsgBadge() {
@@ -3304,7 +3383,7 @@ function _analysisBox(r) {
 }
 
 function renderMsgPanel() {
-  renderDelayPanel();
+  renderAutoBar();
   const list = document.getElementById('msg-list');
   const empty = document.getElementById('msg-empty');
   // Filtre çubuğu + SLA özeti
@@ -3322,6 +3401,7 @@ function renderMsgPanel() {
   filt.innerHTML = `
     <button class="profit-period-btn ${_msgFilter==='pending'?'active':''}" onclick="setMsgFilter('pending',this)">Bekleyen</button>
     <button class="profit-period-btn ${_msgFilter==='all'?'active':''}" onclick="setMsgFilter('all',this)">Tümü</button>
+    <button class="profit-period-btn ${_msgFilter==='auto'?'active':''}" onclick="setMsgFilter('auto',this)">🤖 Otomatik</button>
     <span style="font-size:12px;color:var(--text3);align-self:center;margin-left:4px;">${totalPending} bekliyor${overdue ? ` · <b style="color:#dc2626;">${overdue} tanesi 24 saati geçti</b>` : ''}</span>
     <button class="cmd-btn" style="background:#fee2e2;color:#dc2626;font-weight:600;margin-left:auto;align-self:center;" onclick="clearAllMsgs()">${clearLabel}</button>`;
 
@@ -3335,6 +3415,8 @@ function renderMsgPanel() {
         const hay = `${m.amazonOrderId || ''} ${m.sellerOrderId || ''}`.toLowerCase();
         if (!hay.includes(_msgSearch)) continue;
       } else if (_msgFilter === 'pending' && status !== 'pending') {
+        continue;
+      } else if (_msgFilter === 'auto' && !((status === 'pending' && m.auto?.eligible) || m.auto?.sentAuto)) {
         continue;
       }
       rows.push({ mktId, id, ...m });
@@ -3388,11 +3470,13 @@ function renderMsgPanel() {
             <div style="font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;">${_msgEsc(snippet)}</div>
           </div>
         </div>
-        <div style="text-align:right;flex-shrink:0;">${r.delayNotice ? `<div style="margin-bottom:3px;"><span title="Bu siparişe ${_msgEsc(new Date(r.delayNotice.sentAt).toLocaleDateString('tr-TR'))} tarihinde gecikme bildirimi gönderildi" style="font-size:11px;font-weight:700;color:#b45309;background:#fff4e0;border:1px solid #f5d9a8;padding:2px 7px;border-radius:6px;">⏳ Gecikme bildirimine cevap</span></div>` : ''}${statusBadge}${_ageBadge(r) ? '<div style="margin-top:3px;">'+_ageBadge(r)+'</div>' : ''}</div>
+        <div style="text-align:right;flex-shrink:0;">${_autoBadge(r)}${r.delayNotice ? `<div style="margin-bottom:3px;"><span title="Bu siparişe ${_msgEsc(new Date(r.delayNotice.sentAt).toLocaleDateString('tr-TR'))} tarihinde gecikme bildirimi gönderildi" style="font-size:11px;font-weight:700;color:#b45309;background:#fff4e0;border:1px solid #f5d9a8;padding:2px 7px;border-radius:6px;">⏳ Gecikme bildirimine cevap</span></div>` : ''}${statusBadge}${_ageBadge(r) ? '<div style="margin-top:3px;">'+_ageBadge(r)+'</div>' : ''}</div>
       </div>
 
       <div id="msg-body-${r.mktId}-${r.id}" style="display:${open ? 'block' : 'none'};padding:0 14px 14px;">
       ${_orderBox(r)}
+      ${_autoInfo(r)}
+      ${_eventsBox(r)}
       ${analyzed && r.summary ? `<div style="font-size:12px;color:var(--text2);font-style:italic;margin-bottom:8px;">🧠 ${_msgEsc(r.summary)}</div>` : ''}
       ${_analysisBox(r)}
       <div style="font-size:11px;color:var(--text3);font-weight:700;margin-bottom:4px;">MÜŞTERİ MESAJI ${r.countryCode ? '('+_msgEsc(r.countryCode)+')' : ''}</div>
@@ -3476,7 +3560,7 @@ async function scanMessages(btn) {
 }
 
 async function analyzeMsg(mktId, id, btn) {
-  if (btn) { btn.classList.add('loading'); btn.textContent = '⏳ Hazırlanıyor...'; }
+  if (btn) { btn.classList.add('loading'); btn.textContent = '⏳ Canlı kargo + tam geçmiş ile yazılıyor (~1 dk)...'; }
   const serverUrl = getServerUrl();
   try {
     const res = await fetch(`${serverUrl}/messages/analyze`, {
@@ -3502,6 +3586,9 @@ async function analyzeMsg(mktId, id, btn) {
 function _sendStale(mktId, id) {
   const box = document.getElementById(`msg-send-${mktId}-${id}`);
   if (box) box.style.opacity = '0.5';
+  // Metni elle değiştirmeye başlayınca bekleyen otomatik gönderim iptal (AI'ın ilk metni gitmesin)
+  const a = _msgQueues[mktId]?.[id]?.auto;
+  if (a && a.eligible && a.sendAt && !a.cancelled) { a.cancelled = true; cancelAutoMsg(mktId, id, null); }
 }
 
 // Preplarge tek numara; Comfy+Fulfill ortak grup (grup linki varsa buraya ekle)
@@ -3639,7 +3726,11 @@ async function trackMsg(mktId, id, btn) {
     const data = await res.json();
     if (data.ok) {
       if (box) box.textContent = '📍 ' + (data.status || 'Durum alınamadı');
-      if (_msgQueues[mktId] && _msgQueues[mktId][id]) _msgQueues[mktId][id].cargoStatus = data.status || '';
+      if (_msgQueues[mktId] && _msgQueues[mktId][id]) {
+        const m = _msgQueues[mktId][id];
+        m.cargoStatus = data.status || '';
+        if (Array.isArray(data.events)) { m.trackingEvents = data.events; m.trackingFetchedAt = Date.now(); renderMsgPanel(); }
+      }
     } else {
       if (box) box.textContent = '📍 ' + (data.error || 'Sorgulanamadı');
     }
@@ -3716,323 +3807,6 @@ async function ignoreMsg(mktId, id, btn) {
   } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
   if (btn) btn.classList.remove('loading');
   refreshMsgBadge(); renderMsgPanel();
-}
-
-// ─── GECİKME BİLDİRİMLERİ (sunucu: delay-msg.js, Supabase: DELAY_MSG_<mkt>) ─────
-// Kargo durumu X gündür değişmeyen siparişler için bilgilendirme taslağı; gecikme mesajı
-// gönderilmiş sipariş teslim olunca "teslim edildi" taslağı. Gönderim YALNIZ onayla.
-let _delayRecs = {};          // mktId -> { orderId: rec }
-let _dlStoreNames = {};
-let _dlTab  = 'delay';        // delay | delivered | sent | dismissed
-let _dlOpen = null;           // null: bekleyen varsa açık
-const _dlOpenIds = new Set();
-const _dlSel = new Set();     // seçili kartlar: "mktId|orderId"
-const _dlInfo = {};           // kart altı bilgi (canlı sorgu / teşhis sonucu): key -> html
-const DL_SYM = { EUR: '€', GBP: '£', AUD: 'A$', USD: '$' };
-
-function _dlPendingCount(kind) {
-  let n = 0;
-  for (const recs of Object.values(_delayRecs)) for (const r of Object.values(recs || {})) {
-    if (r.dismissedAt) continue;
-    if ((!kind || kind === 'delay') && r.delay?.status === 'pending') n++;
-    if ((!kind || kind === 'delivered') && r.delivered?.status === 'pending') n++;
-  }
-  return n;
-}
-function _dlDismissedCount() {
-  let n = 0; for (const recs of Object.values(_delayRecs)) for (const r of Object.values(recs || {})) if (r.dismissedAt) n++; return n;
-}
-function _dlKey(mktId, id) { return String(mktId) + '-' + String(id).replace(/[^A-Za-z0-9_-]/g, '_'); }
-// Kargo takip sayfası (sunucudaki messages.js buildTrackUrl ile aynı kural)
-function _dlTrackUrl(r) {
-  if (r.trackUrl) return r.trackUrl;
-  const num = encodeURIComponent(r.whTracking || ''); if (!num) return '';
-  const c = String(r.cargoCompany || '').toLowerCase();
-  if (c.includes('dhl')) return `https://www.dhl.com/us-en/home/tracking.html?tracking-id=${num}&submit=1`;
-  if (c.includes('asendia')) return `https://a1.asendiausa.com/tracking/?trackingnumber=${num}`;
-  if (c.includes('fedex')) return `https://www.fedex.com/fedextrack/?trknbr=${num}`;
-  if (c.includes('usps')) return `https://tools.usps.com/go/TrackConfirmAction?tLabels=${num}`;
-  if (c.includes('ups')) return `https://www.ups.com/track?tracknum=${num}`;
-  if (c.includes('apc') || c.includes('evri') || c.includes('hermes')) return `https://www.evri.com/track/parcel/${num}`;
-  if (c.includes('epost') || c.includes('epg') || /^EPG/i.test(r.whTracking)) return 'https://portal.epgshipping.com/ParcelTracker/HomePageTracker';
-  return `https://parcelsapp.com/en/tracking/${num}`;
-}
-function _dlRows() {
-  const rows = [];
-  for (const [mktId, recs] of Object.entries(_delayRecs)) for (const [id, r] of Object.entries(recs || {})) {
-    if (_dlTab === 'dismissed') { if (r.dismissedAt) rows.push({ mktId, id, r, kind: r.delivered ? 'delivered' : 'delay', at: r.dismissedAt }); continue; }
-    if (r.dismissedAt) continue;
-    if (_dlTab === 'sent') {
-      for (const kind of ['delay', 'delivered']) if (r[kind]?.status === 'sent') rows.push({ mktId, id, r, kind, at: r[kind].sentAt || 0 });
-    } else if (r[_dlTab]?.status === 'pending') rows.push({ mktId, id, r, kind: _dlTab });
-  }
-  if (_dlTab === 'sent' || _dlTab === 'dismissed') rows.sort((a, b) => b.at - a.at);
-  else if (_dlTab === 'delay') rows.sort((a, b) => (b.r.score || 0) - (a.r.score || 0));
-  else rows.sort((a, b) => (b.r.updatedAt || 0) - (a.r.updatedAt || 0));
-  return rows.slice(0, 150);
-}
-function setDlTab(t) { _dlTab = t; _dlOpen = true; _dlSel.clear(); renderDelayPanel(); }
-function toggleDlPanel() { _dlOpen = !(_dlOpen ?? _dlPendingCount() > 0); renderDelayPanel(); }
-function toggleDlCard(k) { _dlOpenIds.has(k) ? _dlOpenIds.delete(k) : _dlOpenIds.add(k); renderDelayPanel(); }
-function dlToggleSel(mktId, id, on) { const k = mktId + '|' + id; on ? _dlSel.add(k) : _dlSel.delete(k); _dlSyncBulk(); }
-function dlSelectAll(on) {
-  _dlSel.clear();
-  if (on) for (const { mktId, id } of _dlRows()) _dlSel.add(mktId + '|' + id);
-  renderDelayPanel();
-}
-function _dlSyncBulk() {
-  const b = document.getElementById('dl-bulk-del'); if (b) { b.textContent = `${_dlTab === 'dismissed' ? '↩︎ Seçilenleri geri al' : '🗑 Seçilenleri sil'} (${_dlSel.size})`; b.disabled = !_dlSel.size; b.style.opacity = _dlSel.size ? '1' : '.5'; }
-}
-function dlCopy(ev, text, el) {
-  ev.stopPropagation(); ev.preventDefault();
-  const done = () => { if (el) { const o = el.textContent; el.textContent = '✓'; setTimeout(() => { el.textContent = o; }, 1100); } showCmdResult(`Kopyalandı: ${text}`); };
-  try { navigator.clipboard.writeText(text).then(done, () => { _dlCopyFallback(text); done(); }); } catch (_) { _dlCopyFallback(text); done(); }
-}
-function _dlCopyFallback(text) {
-  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove();
-}
-
-function renderDelayPanel() {
-  const wrap = document.getElementById('dl-wrap');
-  if (!wrap) return;
-  const nDelay = _dlPendingCount('delay'), nDel = _dlPendingCount('delivered'), nDis = _dlDismissedCount();
-  const open = _dlOpen ?? (nDelay + nDel > 0);
-  const tab = (k, label, n) => `<button class="profit-period-btn ${_dlTab === k ? 'active' : ''}" onclick="setDlTab('${k}')">${label}${n != null ? ` (${n})` : ''}</button>`;
-  const rows = open ? _dlRows() : [];
-  const allSel = rows.length && rows.every(({ mktId, id }) => _dlSel.has(mktId + '|' + id));
-  const body = !open ? '' : `
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 8px;">
-      ${tab('delay', '⏳ Gecikme', nDelay)}${tab('delivered', '📦 Teslim edildi', nDel)}${tab('sent', '✅ Gönderilenler')}${tab('dismissed', '🗑 Silinenler', nDis)}
-      <button class="cmd-btn" style="margin-left:auto;background:var(--bg2);color:var(--text2);" onclick="scanDelayMsgs(this)">🔄 Şimdi tara</button>
-    </div>
-    ${rows.length ? `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text2);">
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" ${allSel ? 'checked' : ''} onchange="dlSelectAll(this.checked)"> Tümünü seç</label>
-      <button id="dl-bulk-del" class="cmd-btn" style="background:${_dlTab === 'dismissed' ? '#e0f2fe;color:#0369a1' : '#fee2e2;color:#dc2626'};font-weight:600;" onclick="dlBulkDismiss(this)"></button>
-    </div>` : ''}
-    <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Amazon kuralları: link, e-posta, telefon, iptal önerisi, değerlendirme isteği, indirim ve depo/başka site bilgisi yazılamaz — sunucu bu içerikleri reddeder. Sipariş başına 1 gecikme + 1 teslim mesajı.</div>
-    ${rows.length ? rows.map(_dlCard).join('') : `<div style="text-align:center;color:var(--text3);font-size:13px;padding:14px 0;">${_dlTab === 'sent' ? 'Henüz gönderilen bildirim yok.' : _dlTab === 'dismissed' ? 'Silinen sipariş yok.' : 'Onay bekleyen bildirim yok.'}</div>`}`;
-  wrap.innerHTML = `
-    <div style="background:#fffaf2;border:1px solid #f3dfbf;border-radius:14px;padding:10px 14px;">
-      <div onclick="toggleDlPanel()" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <span style="font-size:12px;color:var(--text3);">${open ? '▼' : '▶'}</span>
-        <b style="font-size:14px;color:var(--text);">⏳ Gecikme Bildirimleri</b>
-        ${nDelay + nDel ? `<span style="background:#f59e0b;color:#fff;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;">${nDelay + nDel} onay bekliyor</span>` : `<span style="font-size:12px;color:var(--text3);">bekleyen yok</span>`}
-      </div>
-      ${body}
-    </div>`;
-  _dlSyncBulk();
-}
-
-function _dlCard({ mktId, id, r, kind }) {
-  const sub = r[kind] || {};
-  const k = _dlKey(mktId, id) + '-' + kind;
-  const isOpen = _dlOpenIds.has(k);
-  const sent = sub.status === 'sent';
-  const dismissed = !!r.dismissedAt;
-  const esid = _msgEsc(id);
-  const price = r.price != null ? `${DL_SYM[r.currency] || ''}${Number(r.price).toFixed(2)}${DL_SYM[r.currency] ? '' : ' ' + _msgEsc(r.currency || '')}` : 'tutar ?';
-  const sinceTxt = r.statusSince ? new Date(r.statusSince).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : '';
-  const risk = (r.score || 0) >= 300 ? '#dc2626' : (r.score || 0) >= 120 ? '#d97706' : '#64748b';
-  const head = dismissed ? `<span style="color:var(--text3);">🗑 Silindi · ${new Date(r.dismissedAt).toLocaleDateString('tr-TR')}</span>`
-    : sent ? `<span style="color:#16a34a;font-weight:700;">✅ ${kind === 'delay' ? 'Gecikme' : 'Teslim'} · ${new Date(sub.sentAt).toLocaleDateString('tr-TR')}</span>`
-    : kind === 'delay' ? `<span style="font-weight:700;color:${risk};">${r.statusSinceApprox ? '≥' : ''}${r.staleDays ?? '?'} gün hareketsiz</span> · ${price}`
-    : `<span style="font-weight:700;color:#16a34a;">📦 Teslim edildi</span> · ${price}`;
-  const turl = _dlTrackUrl(r);
-  const trackLink = r.whTracking
-    ? `<a href="${_msgEsc(turl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${_msgEsc(r.cargoCompany || 'Kargo')} takip sayfası" style="font-family:monospace;color:#2563eb;text-decoration:none;">${_msgEsc(r.whTracking)} ↗</a>` +
-      `<button class="cmd-btn" title="Takip no kopyala" style="padding:0 6px;font-size:11px;background:transparent;color:var(--text3);" onclick="dlCopy(event,'${_msgEsc(r.whTracking)}',this)">⧉</button>` : '';
-  const issues = (sub.issues || []).length ? `<div style="font-size:11px;color:#b45309;background:#fff8e6;border:1px solid #f0e0b0;border-radius:8px;padding:6px 8px;margin-top:6px;">⚠️ Kural uyarısı: ${_msgEsc(sub.issues.join(' · '))} — metni düzelt.</div>` : '';
-  const btn = (label, fn, style = 'background:var(--bg2);color:var(--text2);') => `<button class="cmd-btn" style="${style}" onclick="${fn}">${label}</button>`;
-  const a = `'${mktId}','${esid}'`;
-  const tools = [
-    r.whTracking ? btn('📍 Canlı Sorgula', `dlTrack(${a},this)`) : '',
-    kind === 'delay' && !sent && !dismissed ? btn('📦 Teslim edildi\'ye taşı', `dlMarkDelivered(${a},this)`) : '',
-    sent ? btn('🔎 SF\'de kontrol et', `dlDiag(${a},this)`) : '',
-    dismissed ? btn('↩︎ Geri al', `dlDismiss(${a},true,this)`, 'background:#e0f2fe;color:#0369a1;') : btn('🗑 Sil', `dlDismiss(${a},false,this)`, 'background:#fee2e2;color:#dc2626;'),
-  ].filter(Boolean).join('');
-  const info = _dlInfo[mktId + '|' + id] ? `<div style="font-size:12px;color:var(--text2);background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:8px;white-space:pre-wrap;word-break:break-word;">${_dlInfo[mktId + '|' + id]}</div>` : '';
-  const details = !isOpen ? '' : `
-    <div style="padding:0 0 4px;">
-      <div style="font-size:12px;color:var(--text2);margin:6px 0;line-height:1.6;">
-        ${r.cargoStatus ? `🚚 <b>Son durum:</b> ${_msgEsc(r.cargoStatus)}${sinceTxt ? ` <span style="color:var(--text3);">(${sinceTxt} tarihinden beri)</span>` : ''}${r.liveCheckedAt ? ` <span style="color:var(--text3);">· canlı sorgu ${new Date(r.liveCheckedAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}<br>` : ''}
-        ${r.whTracking ? `🔢 ${_msgEsc(r.cargoCompany || '')} ${trackLink}<br>` : ''}
-        👤 ${_msgEsc(r.customerName || '—')} ${r.countryCode ? '· ' + _msgEsc(r.countryCode) : ''} · dil: <b>${_msgEsc(r.language || 'en')}</b> ${kind === 'delay' ? `· risk puanı ${_msgEsc(r.score ?? '—')}` : ''}
-      </div>
-      ${sent ? `
-        <div style="font-size:11px;color:var(--text3);font-weight:700;margin-bottom:4px;">GÖNDERİLEN (${_msgEsc(r.language || '')}) · ${new Date(sub.sentAt).toLocaleString('tr-TR')}</div>
-        <div style="background:var(--bg2);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text2);white-space:pre-wrap;border:1px solid var(--border);">${_msgEsc(sub.sentText || '')}</div>
-        ${sub.sentTr ? `<div style="font-size:11px;color:var(--text3);margin-top:4px;white-space:pre-wrap;">🇹🇷 ${_msgEsc(sub.sentTr)}</div>` : ''}
-        ${sub.sfResponse ? `<div style="font-size:11px;color:var(--text3);margin-top:4px;">SF cevabı: <span style="font-family:monospace;">${_msgEsc(sub.sfResponse)}</span></div>` : ''}` : dismissed ? '' : `
-        <div style="font-size:11px;color:var(--text3);font-weight:700;margin-bottom:4px;">✍️ TÜRKÇE METİN (gönderilirken ${_msgEsc(r.language || 'en')} diline çevrilir)</div>
-        <textarea id="dl-ta-${k}" oninput="document.getElementById('dl-pv-${k}').dataset.stale='1';document.getElementById('dl-pv-${k}').style.opacity='.5'" style="width:100%;min-height:150px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;resize:vertical;box-sizing:border-box;background:#fff;">${_msgEsc(sub.draftTr || '')}</textarea>
-        <div style="font-size:11px;color:var(--text3);font-weight:700;margin:6px 0 4px;">👁 MÜŞTERİYE GİDECEK HALİ</div>
-        <div id="dl-pv-${k}" style="font-size:12px;color:var(--text2);white-space:pre-wrap;background:#f3fbf4;border:1px solid #c7e9cc;border-radius:8px;padding:8px 10px;">${_msgEsc(sub.draft || 'Önizle butonuna basınca çeviriyi gösterir.')}</div>
-        ${issues}
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-          <button class="cmd-btn" style="background:var(--bg2);color:var(--text2);" onclick="previewDelayMsg('${mktId}','${esid}','${kind}','${k}',this)">👁 Önizle</button>
-          <button class="cmd-btn" style="background:#16a34a;color:#fff;" onclick="sendDelayMsg('${mktId}','${esid}','${kind}','${k}',this)">📨 Onayla ve Gönder</button>
-          <button class="cmd-btn" style="background:var(--bg2);color:var(--text3);" onclick="ignoreDelayMsg('${mktId}','${esid}','${kind}',this)">Gönderme</button>
-        </div>`}
-      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">${tools}</div>
-      ${info}
-    </div>`;
-  const selKey = mktId + '|' + id;
-  return `
-    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;margin-top:8px;padding:10px 12px;">
-      <div onclick="toggleDlCard('${k}')" style="display:flex;justify-content:space-between;gap:8px;cursor:pointer;">
-        <div style="display:flex;gap:8px;min-width:0;align-items:flex-start;">
-          <input type="checkbox" ${_dlSel.has(selKey) ? 'checked' : ''} onclick="event.stopPropagation()" onchange="dlToggleSel('${mktId}','${esid}',this.checked)" style="margin-top:2px;width:16px;height:16px;flex-shrink:0;" title="Seç">
-          <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:700;color:var(--text);font-family:monospace;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
-              <span>${isOpen ? '▼' : '▶'}</span>
-              <span onclick="dlCopy(event,'${esid}',this.nextElementSibling)" title="Kopyalamak için tıkla" style="cursor:copy;user-select:all;">${esid}</span>
-              <button class="cmd-btn" title="Sipariş no kopyala" style="padding:0 6px;font-size:11px;background:transparent;color:var(--text3);" onclick="dlCopy(event,'${esid}',this)">⧉</button>
-            </div>
-            <div style="font-size:11px;color:var(--text3);display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${_msgEsc(_dlStoreNames[mktId] || mktId)}${r.cargoCompany ? ' · ' + _msgEsc(r.cargoCompany) : ''}${r.whTracking ? ' · ' + trackLink : ''}</div>
-          </div>
-        </div>
-        <div style="text-align:right;font-size:12px;flex-shrink:0;">${head}</div>
-      </div>
-      ${details}
-    </div>`;
-}
-
-async function _dlPost(path, payload) {
-  const res = await fetch(`${getServerUrl()}/delay-msg/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-  let data = {}; try { data = await res.json(); } catch (_) {}
-  return data;
-}
-async function previewDelayMsg(mktId, orderId, kind, k, btn) {
-  const text = (document.getElementById(`dl-ta-${k}`)?.value || '').trim();
-  if (!text) return showCmdResult('Metin boş olamaz', false);
-  btn?.classList.add('loading');
-  try {
-    const d = await _dlPost('preview', { mktId, orderId, kind, text });
-    const pv = document.getElementById(`dl-pv-${k}`);
-    if (pv) { pv.textContent = d.text || '(çeviri alınamadı)'; pv.style.opacity = '1'; delete pv.dataset.stale; }
-    if (d.issues?.length) showCmdResult(`Kural uyarısı: ${d.issues.join(', ')}`, false);
-  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
-  btn?.classList.remove('loading');
-}
-async function sendDelayMsg(mktId, orderId, kind, k, btn) {
-  const text = (document.getElementById(`dl-ta-${k}`)?.value || '').trim();
-  if (!text) return showCmdResult('Metin boş olamaz', false);
-  const r = _delayRecs[mktId]?.[orderId];
-  if (!confirm(`${orderId} siparişinin müşterisine ${kind === 'delay' ? 'GECİKME' : 'TESLİM'} bildirimi gönderilecek (${r?.language || 'en'} diline çevrilerek). Bu sipariş için bu tür mesaj bir daha gönderilemez. Onaylıyor musun?`)) return;
-  btn?.classList.add('loading');
-  try {
-    const d = await _dlPost('send', { mktId, orderId, kind, text });
-    if (d.ok) {
-      showCmdResult('Bildirim gönderildi ✅');
-      if (r) r[kind] = { ...(r[kind] || {}), status: 'sent', sentAt: Date.now(), sentText: d.sentText || text, sentTr: text };
-      refreshMsgBadge(); renderDelayPanel();
-    } else showCmdResult(d.error || 'Gönderim hatası', false);
-  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
-  btn?.classList.remove('loading');
-}
-async function ignoreDelayMsg(mktId, orderId, kind, btn) {
-  if (!confirm(`${orderId} için bu bildirim gönderilmeyecek ve bir daha önerilmeyecek. Emin misin?`)) return;
-  btn?.classList.add('loading');
-  try {
-    const d = await _dlPost('ignore', { mktId, orderId, kind });
-    if (d.ok) { const r = _delayRecs[mktId]?.[orderId]; if (r?.[kind]) r[kind].status = 'ignored'; refreshMsgBadge(); renderDelayPanel(); }
-    else showCmdResult(d.error || 'Hata', false);
-  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
-  btn?.classList.remove('loading');
-}
-async function scanDelayMsgs(btn) {
-  btn?.classList.add('loading');
-  try {
-    const d = await _dlPost('scan', {});
-    if (d.ok) showCmdResult(`Tarandı: ${d.newDelay || 0} yeni gecikme, ${d.newDelivered || 0} teslim taslağı`);
-    else showCmdResult(d.error || 'Tarama hatası', false);
-    await loadMsgQueues(); renderMsgPanel();
-  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
-  btn?.classList.remove('loading');
-}
-
-// ── Gecikme bildirimleri: sil / geri al, canlı sorgu, teslime taşı, SF teşhisi ──
-async function dlDismiss(mktId, orderId, restore, btn) {
-  if (!restore && !confirm(`${orderId} gecikme bildirimlerinden silinsin mi? (bir daha önerilmez; "Silinenler"den geri alınabilir)`)) return;
-  btn?.classList.add('loading');
-  try {
-    const d = await _dlPost('dismiss', { mktId, orderIds: [orderId], restore: !!restore });
-    if (d.ok) {
-      const r = _delayRecs[mktId]?.[orderId];
-      if (r) { if (restore) delete r.dismissedAt; else r.dismissedAt = Date.now(); }
-      _dlSel.delete(mktId + '|' + orderId);
-      showCmdResult(restore ? 'Geri alındı' : 'Silindi'); refreshMsgBadge(); renderDelayPanel();
-    } else showCmdResult(d.error || 'Hata', false);
-  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
-  btn?.classList.remove('loading');
-}
-async function dlBulkDismiss(btn) {
-  if (!_dlSel.size) return;
-  const restore = _dlTab === 'dismissed';
-  if (!restore && !confirm(`${_dlSel.size} sipariş gecikme bildirimlerinden silinsin mi? ("Silinenler"den geri alınabilir)`)) return;
-  const byMkt = {};
-  for (const k of _dlSel) { const i = k.indexOf('|'); (byMkt[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
-  btn?.classList.add('loading');
-  let n = 0, fail = 0;
-  for (const [mktId, ids] of Object.entries(byMkt)) {
-    try {
-      const d = await _dlPost('dismiss', { mktId, orderIds: ids, restore });
-      if (!d.ok) { fail++; continue; }
-      for (const id of ids) { const r = _delayRecs[mktId]?.[id]; if (r) { if (restore) delete r.dismissedAt; else r.dismissedAt = Date.now(); } n++; }
-    } catch (_) { fail++; }
-  }
-  _dlSel.clear();
-  btn?.classList.remove('loading');
-  showCmdResult(`${n} sipariş ${restore ? 'geri alındı' : 'silindi'}${fail ? ` · ${fail} mağazada hata` : ''}`, !fail);
-  refreshMsgBadge(); renderDelayPanel();
-}
-async function dlTrack(mktId, orderId, btn) {
-  btn?.classList.add('loading');
-  try {
-    const d = await _dlPost('track', { mktId, orderId });
-    const r = _delayRecs[mktId]?.[orderId];
-    if (d.ok) {
-      if (r) { if (d.status) r.cargoStatus = d.status; r.liveCheckedAt = Date.now(); }
-      _dlInfo[mktId + '|' + orderId] = `📍 Canlı sorgu (${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}): <b>${_msgEsc(d.status || 'durum alınamadı')}</b>` +
-        (d.delivered ? `\n✅ Kargo teslim edildi görünüyor.${d.deliveredDraft ? ' "Teslim edildi" taslağı oluşturuldu — o sekmeden gönderebilirsin.' : ''}` : '');
-      if (d.delivered) await loadMsgQueues();
-    } else _dlInfo[mktId + '|' + orderId] = `⚠️ Canlı sorgu: ${_msgEsc(d.error || 'hata')}`;
-    renderDelayPanel();
-  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
-  btn?.classList.remove('loading');
-}
-async function dlMarkDelivered(mktId, orderId, btn) {
-  const r = _delayRecs[mktId]?.[orderId];
-  const sentBefore = r?.delay?.status === 'sent';
-  if (!confirm(sentBefore
-    ? `${orderId} teslim edildi olarak işaretlensin mi? "Teslim edildi" sekmesine müşteriye gidecek teslim mesajı taslağı eklenecek.`
-    : `${orderId} teslim edildi olarak işaretlensin mi? Gecikme mesajı gönderilmediği için müşteriye mesaj gitmez; sipariş bu listeden çıkar.`)) return;
-  btn?.classList.add('loading');
-  try {
-    const d = await _dlPost('mark-delivered', { mktId, orderId });
-    if (d.ok) {
-      showCmdResult(d.movedTo === 'delivered' ? '"Teslim edildi" sekmesine taşındı' : 'Teslim edildi — listeden çıkarıldı');
-      await loadMsgQueues();
-      if (d.movedTo === 'delivered') _dlTab = 'delivered';
-      renderDelayPanel();
-    } else showCmdResult(d.error || 'Hata', false);
-  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
-  btn?.classList.remove('loading');
-}
-async function dlDiag(mktId, orderId, btn) {
-  btn?.classList.add('loading');
-  try {
-    const d = await _dlPost('diag', { mktId, orderId });
-    const lines = [`🔎 <b>${_msgEsc(d.verdict || (d.ok ? 'Teşhis' : 'Teşhis hatası'))}</b>`];
-    if (d.error) lines.push(`Hata: ${_msgEsc(d.error)}`);
-    for (const s of d.sent || []) lines.push(`Gönderim (${s.kind === 'delay' ? 'gecikme' : 'teslim'}) ${new Date(s.sentAt).toLocaleString('tr-TR')} · SF cevabı: <span style="font-family:monospace;">${_msgEsc(s.sfResponse ?? 'kayıtlı değil (eski gönderim)')}</span>`);
-    if (d.thread) lines.push(`SF konuşması #${_msgEsc(d.thread.id)}: <span style="font-family:monospace;">${_msgEsc(d.thread.fields || '')}</span>`);
-    for (const m of d.items || []) lines.push(`• ${_msgEsc(m.from)} ${m.date ? _msgEsc(new Date(m.date).toLocaleString('tr-TR')) : ''}: ${_msgEsc(m.text)}\n  <span style="font-family:monospace;color:var(--text3);">${_msgEsc(m.fields || '')}</span>`);
-    _dlInfo[mktId + '|' + orderId] = lines.join('\n');
-    renderDelayPanel();
-  } catch (e) { showCmdResult(`Bağlantı hatası: ${e.message}`, false); }
-  btn?.classList.remove('loading');
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
