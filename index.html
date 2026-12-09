@@ -3877,11 +3877,14 @@ async function sendMsg(mktId, id, btn) {
     });
     const data = await res.json();
     if (data.ok) {
-      showCmdResult('Mesaj gönderildi ✅');
+      const fu = data.followUp;
+      showCmdResult(fu?.status === 'open' ? `Mesaj gönderildi ✅ — ${fu.hours || 24} saatlik dönüş takibine alındı (⏰ Dönüş bekleyen)` : 'Mesaj gönderildi ✅');
       if (_msgQueues[mktId] && _msgQueues[mktId][id]) {
         _msgQueues[mktId][id].status = 'sent';
+        _msgQueues[mktId][id].sentAt = Date.now();
         _msgQueues[mktId][id].sentText = data.sentText || text;
         _msgQueues[mktId][id].sentSourceTr = text;
+        if (fu) _msgQueues[mktId][id].followUp = fu;
       }
       refreshMsgBadge(); renderMsgPanel();
     } else {
