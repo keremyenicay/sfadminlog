@@ -4482,6 +4482,68 @@ async function sendReturnToCosity(mktId, returnId, btn, force) {
     else if (btn) { btn.disabled = false; btn.innerHTML = orig; }
   }
 }
+// UK iadeleri → deppo.uk (tek buton: .com iadesi + etiket → Deppo ürün + "Depoya gönder")
+const RT_DEPPO_MKT = '191308';
+const RT_DEPPO = {
+  DONE:       { label: 'Deppo\'ya gönderildi',            icon: '🇬🇧', c: '#059669', cb: '#ecfdf5' },
+  SENDING:    { label: 'Deppo\'ya gönderiliyor…',          icon: '⏳', c: '#0284c7', cb: '#f0f9ff' },
+  PRODUCT_OK: { label: 'Deppo: ürün açıldı, transfer kaldı', icon: '❌', c: '#e11d48', cb: '#fff1f2' },
+  UNKNOWN:    { label: 'Deppo transferi belirsiz',         icon: '⚠️', c: '#c2410c', cb: '#fff7ed' },
+  ERROR:      { label: 'Deppo kaydı yapılamadı',           icon: '❌', c: '#e11d48', cb: '#fff1f2' },
+};
+const RT_DEPPO_STEP = { precheck: 'Ön kontrol', login: 'Deppo oturumu', csrf: 'Deppo sayfası', search: 'Envanter arama', product: 'Ürün kaydı', cargo: 'Kargo şirketi', upload: 'Etiket yükleme', incoming: 'Depoya gönder', amazon: '.com iade / etiket', start: 'Başlangıç' };
+function rtDeppoHtml(r) {
+  if (String(r.mktId) !== RT_DEPPO_MKT) return '';
+  const d = r.deppo || {}, s = d.status, a = r.amzReturn || {};
+  const id = `'${r.mktId}','${_rtEsc(String(r.id))}'`;
+  const pLink = d.productId ? `<a class="rt-link" href="https://panel.deppo.uk/products/${encodeURIComponent(d.productId)}" target="_blank" rel="noopener">📦 Deppo #${_rtEsc(String(d.productId))}</a>` : '';
+  const lbl = a.labelUrl ? `<a class="rt-link" href="${_rtEsc(a.labelUrl)}" target="_blank" rel="noopener">🏷️ Etiket</a>` : '';
+  const miss = !r.trackingNumber ? 'Takip no yok' : !r.rmaNumber ? 'RMA no yok' : !(r.asin || (r.products || []).some(p => p.asin)) ? 'ASIN yok' : '';
+  if (!s) {
+    return `<div class="rt-trk"><div class="rt-trk-head" style="margin-bottom:0"><span class="rt-trk-title">🇬🇧 Deppo (UK iade deposu)</span>
+      <span class="rt-age">${miss ? _rtEsc(miss) + ' — gönderilemez' : 'Henüz gönderilmedi'}</span><span class="sp" style="flex:1"></span>
+      ${miss ? '' : `<button class="rt-btn sm primary" onclick="if(confirm('${_rtEsc(r.sid)} için .com\\'da iade açılsın, etiket alınsın ve Deppo\\'ya gönderilsin mi?'))sendReturnToDeppo(${id},this,false)">📦 Deppo'ya gönder</button>`}</div></div>`;
+  }
+  const m = RT_DEPPO[s] || RT_DEPPO.ERROR;
+  let detail = '', btn = '';
+  if (s === 'DONE') {
+    detail = `${pLink} ${lbl} <span class="rt-age">${_rtAgo(d.doneAt || d.at)}</span>`;
+  } else if (s === 'SENDING') {
+    detail = `<span class="rt-age">başladı ${_rtAgo(d.at)} — “↻ Yenile” ile sonucu gör</span>`;
+  } else {
+    detail = `<span style="color:${m.c};font-size:12px">${_rtEsc(RT_DEPPO_STEP[d.step] || d.step || '')}: ${_rtEsc(d.error || '')}</span> ${pLink} <span class="rt-age">${d.attempts || 1}. deneme · ${_rtAgo(d.at)}</span>`;
+    const needForce = s === 'UNKNOWN' || (d.productSource === 'search' && d.step === 'product');
+    btn = needForce
+      ? `<a class="rt-link" href="https://panel.deppo.uk/inventories" target="_blank" rel="noopener">🔎 Deppo'da kontrol et</a>
+         <button class="rt-btn sm" onclick="if(confirm('Transfer Deppo\\'da oluşmuş olabilir!\\nMal Kabulü\\'nde ${_rtEsc(r.sid)} yoksa devam edin.\\n\\nYine de gönderilsin mi?'))sendReturnToDeppo(${id},this,true)">🔁 Yine de gönder</button>`
+      : `<button class="rt-btn sm dark" onclick="sendReturnToDeppo(${id},this,false)">🔁 Tekrar dene</button>`;
+  }
+  return `<div class="rt-trk" style="border-color:${m.c}33;background:${m.cb}">
+    <div class="rt-trk-head" style="margin-bottom:0"><span class="rt-trk-title" style="color:${m.c}">${m.icon} ${m.label}</span>${detail}${btn ? `<span class="sp" style="flex:1"></span>${btn}` : ''}</div></div>`;
+}
+
+async function sendReturnToDeppo(mktId, returnId, btn, force) {
+  const serverUrl = getServerUrl();
+  if (!serverUrl || !CFG.apiKey) { showToast('Ayarlar\'dan Sunucu URL ve API Key gir', 'error'); return; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Kuyruğa alınıyor…'; }
+  try {
+    const res = await fetch(`${serverUrl}/returns/deppo`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mktId, returnId, force: !!force }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok) throw new Error(d.error || `HTTP ${res.status}`);
+    showToast(d.msg || 'Deppo işlemi başladı');
+    if (_rtData[mktId] && _rtData[mktId][returnId]) {
+      _rtData[mktId][returnId].deppo = { ...(_rtData[mktId][returnId].deppo || {}), status: 'SENDING', at: Date.now(), error: null };
+    }
+    [30000, 70000, 120000, 180000].forEach(t => setTimeout(() => { if (_rtPanelOpen) loadReturns().then(renderReturnsPanel); }, t));
+  } catch (e) {
+    showToast('Deppo işlemi başlatılamadı: ' + e.message, 'error');
+  } finally {
+    if (_rtPanelOpen) renderReturnsPanel();
+  }
+}
 const RT_LABEL_UNUSED_DAYS = 7;
 
 // .com iade takip aşaması (View return/refund status sayfasından)
@@ -4847,6 +4909,7 @@ function rtItemHtml(r) {
     </div>
     ${rtCosHtml(r)}
     ${rtAmzRetHtml(r)}
+    ${rtDeppoHtml(r)}
     ${rtTrackingHtml(r)}
     <div class="rt-tl">${tl}</div>
     <div class="rt-foot">
