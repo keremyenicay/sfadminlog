@@ -4617,6 +4617,103 @@ async function sendReturnToDeppo(mktId, returnId, btn, force) {
     if (_rtPanelOpen) renderReturnsPanel();
   }
 }
+// Telefondan Amazon girişi: sunucudaki tarayıcının canlı görüntüsü. Dokun → tıklar, kutuya yaz → "Yaz".
+// Amazon doğrulama gösterirse kendin çöz. Bitince "Girişi tamamla" oturumu kaydeder.
+let _amzRl = { timer: null, busy: false, w: 400, h: 800 };
+function _amzRlApi(action, body, acc) {
+  const serverUrl = getServerUrl();
+  return fetch(`${serverUrl}/amazon/remote/${action}${acc ? `?acc=${acc}` : ''}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+    .then(r => r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` })));
+}
+function _amzRlMsg(t) { const m = document.getElementById('amz-rl-msg'); if (m) m.innerHTML = t; }
+async function _amzRlShot() {
+  if (_amzRl.busy || !document.getElementById('amz-rl-ov')) return;
+  _amzRl.busy = true;
+  try {
+    const d = await _amzRlApi('shot');
+    if (!d.ok) { _amzRlMsg('⚠️ ' + _rtEsc(d.error || 'görüntü alınamadı')); return; }
+    _amzRl.w = d.w; _amzRl.h = d.h;
+    const img = document.getElementById('amz-rl-img'); if (img) img.src = 'data:image/jpeg;base64,' + d.img;
+    const wh = document.getElementById('amz-rl-where'); if (wh) wh.textContent = d.where || '';
+  } catch (e) { _amzRlMsg('⚠️ ' + _rtEsc(e.message)); }
+  finally { _amzRl.busy = false; }
+}
+async function _amzRlDo(action, body) {
+  const d = await _amzRlApi(action, body);
+  if (!d.ok) _amzRlMsg('⚠️ ' + _rtEsc(d.error || 'hata'));
+  setTimeout(_amzRlShot, 300); setTimeout(_amzRlShot, 1500);
+  return d;
+}
+function _amzRlTap(ev) {
+  const img = ev.currentTarget, r = img.getBoundingClientRect();
+  const x = Math.round((ev.clientX - r.left) * _amzRl.w / r.width), y = Math.round((ev.clientY - r.top) * _amzRl.h / r.height);
+  _amzRlDo('tap', { x, y });
+}
+async function _amzRlType() {
+  const i = document.getElementById('amz-rl-text'); const text = i.value; if (!text) return;
+  i.value = ''; await _amzRlDo('type', { text });
+}
+async function _amzRlFinish(btn) {
+  btn.disabled = true; _amzRlMsg('⏳ Oturum kontrol ediliyor (≈30 sn)…');
+  try {
+    const d = await _amzRlApi('finish');
+    if (d.ok && d.valid) { _amzRlMsg('✅ Giriş tamamlandı, oturum kaydedildi.'); showToast('Amazon oturumu kaydedildi'); clearInterval(_amzRl.timer); setTimeout(() => document.getElementById('amz-rl-ov')?.remove(), 1500); }
+    else _amzRlMsg('❌ Oturum henüz geçerli değil — girişi tamamla (ana sayfa / hesap açılmalı) sonra tekrar bas.' + (d.error ? ' ' + _rtEsc(d.error) : ''));
+  } finally { btn.disabled = false; }
+}
+function _amzRlClose() {
+  clearInterval(_amzRl.timer); _amzRlApi('stop').catch(() => {});
+  document.getElementById('amz-rl-ov')?.remove();
+}
+async function openAmzRemoteLogin() {
+  const serverUrl = getServerUrl();
+  if (!serverUrl || !CFG.apiKey) { showToast('Ayarlar\'dan Sunucu URL ve API Key gir', 'error'); return; }
+  document.getElementById('amz-rl-ov')?.remove();
+  const ov = document.createElement('div');
+  ov.id = 'amz-rl-ov';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:8px;overflow:auto';
+  ov.innerHTML = `<div style="background:var(--card,#fff);color:inherit;border-radius:12px;max-width:440px;width:100%;padding:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)">
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+      <b style="flex:1">📱 Telefondan Amazon girişi</b>
+      <select id="amz-rl-acc" style="padding:4px"><option value="biz">Business Prime</option><option value="prime">Prime</option></select>
+      <button class="rt-btn sm primary" id="amz-rl-start">Başlat</button>
+    </div>
+    <div style="font-size:12px;opacity:.8;margin-bottom:6px">Görüntüye dokun → o noktaya tıklanır. Yazmak için önce kutuya dokun, sonra aşağıya yazıp “Yaz”a bas. Amazon doğrulama sorarsa kendin çöz. Ana sayfa / hesabın açılınca “Girişi tamamla”.</div>
+    <div id="amz-rl-where" style="font-size:11px;opacity:.6;margin-bottom:4px;word-break:break-all"></div>
+    <img id="amz-rl-img" alt="" style="width:100%;border:1px solid #ccc;border-radius:6px;background:#f3f3f3;min-height:200px;touch-action:manipulation;cursor:pointer">
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <input id="amz-rl-text" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e-posta / şifre / kod" style="flex:1;padding:8px;font-size:16px">
+      <button class="rt-btn sm primary" onclick="_amzRlType()">Yaz</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      <button class="rt-btn sm" onclick="_amzRlDo('key',{key:'Enter'})">⏎ Enter</button>
+      <button class="rt-btn sm" onclick="_amzRlDo('key',{key:'Backspace'})">⌫ Sil</button>
+      <button class="rt-btn sm" onclick="_amzRlDo('key',{key:'Tab'})">Tab</button>
+      <button class="rt-btn sm" onclick="_amzRlDo('scroll',{dy:400})">▼</button>
+      <button class="rt-btn sm" onclick="_amzRlDo('scroll',{dy:-400})">▲</button>
+      <button class="rt-btn sm" onclick="_amzRlDo('back')">← Geri</button>
+      <button class="rt-btn sm" onclick="_amzRlDo('reload')">↻ Giriş sayfası</button>
+    </div>
+    <div id="amz-rl-msg" style="font-size:13px;margin:8px 0;min-height:18px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="rt-btn sm" onclick="_amzRlClose()">Kapat</button>
+      <button class="rt-btn sm dark" onclick="_amzRlFinish(this)">✅ Girişi tamamla</button>
+    </div></div>`;
+  document.body.appendChild(ov);
+  document.getElementById('amz-rl-img').addEventListener('click', _amzRlTap);
+  document.getElementById('amz-rl-text').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); _amzRlType(); } });
+  document.getElementById('amz-rl-start').onclick = async (e) => {
+    const b = e.currentTarget; b.disabled = true; _amzRlMsg('⏳ Tarayıcı açılıyor…');
+    try {
+      const d = await _amzRlApi('start', {}, document.getElementById('amz-rl-acc').value);
+      if (!d.ok) throw new Error(d.error || 'başlatılamadı');
+      _amzRlMsg(''); await _amzRlShot();
+      clearInterval(_amzRl.timer); _amzRl.timer = setInterval(_amzRlShot, 2000);
+    } catch (err) { _amzRlMsg('❌ ' + _rtEsc(err.message)); }
+    finally { b.disabled = false; }
+  };
+}
+
 // Amazon girişi sunucudan bot kontrolüne takılınca: kendi tarayıcında açtığın amazon.com oturumunun
 // çerezlerini (Cookie-Editor → Export → JSON) sunucuya yükle.
 function openAmzSessionImport() {
@@ -4818,9 +4915,9 @@ function renderReturnsPanel() {
   document.getElementById('rt-meta').innerHTML = lastScan
     ? `Son tarama: <b>${_rtAgo(lastScan)}</b> · ${_rtDate(lastScan, true)}`
     : 'Henüz tarama yapılmadı — “İadeleri Tara” ile başlat.';
-  document.getElementById('rt-meta').innerHTML += ` · <a href="#" onclick="openAmzSessionImport();return false">🍪 Amazon oturumu içe aktar</a>`;
+  document.getElementById('rt-meta').innerHTML += ` · <a href="#" onclick="openAmzRemoteLogin();return false">📱 Telefondan Amazon girişi</a> · <a href="#" onclick="openAmzSessionImport();return false">🍪 Amazon oturumu içe aktar</a>`;
   const warns = [];
-  if (metas.some(m => m.loginRequired)) warns.push('🔐 Sunucuda Amazon oturumu düşmüş — .com kontrolü yapılamıyor. Telegram\'dan login yenile ya da <button class="rt-btn sm primary" onclick="openAmzSessionImport()">🍪 Oturumu içe aktar</button>');
+  if (metas.some(m => m.loginRequired)) warns.push('🔐 Sunucuda Amazon oturumu düşmüş — .com kontrolü yapılamıyor. <button class="rt-btn sm primary" onclick="openAmzRemoteLogin()">📱 Telefondan giriş yap</button> <button class="rt-btn sm" onclick="openAmzSessionImport()">🍪 Oturumu içe aktar</button>');
   for (const m of metas) if (m.sfError && (m.sfErrorAt || 0) > (m.sfSyncedAt || 0)) warns.push(`⚠️ ${_rtEsc(_rtStores[m.mktId] || m.mktId)}: SF iade listesi alınamadı (${_rtEsc(m.sfError)})`);
   const cosBad = all.filter(r => ['ERROR', 'UNKNOWN'].includes(rtCos(r))).length;
   const cosMissing = all.filter(r => rtCos(r) === 'MISSING').length, cosNoLabel = all.filter(rtCosNoLabel).length;
