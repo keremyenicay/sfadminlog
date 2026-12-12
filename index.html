@@ -4563,7 +4563,7 @@ function rtDeppoOutHtml(r) {
   const sendBtn = `<button class="rt-btn sm primary" onclick="${ask}">📤 Depodan gönder (US)</button>`;
   if (o.status === 'SENDING') return `<span class="rt-age">📤 Depodan gönderim başladı ${_rtAgo(o.at)}</span>`;
   if (o.status === 'DONE' && t.shipped) return `<span class="rt-age" style="color:#1d4ed8;font-weight:600">✈️ Depodan gönderildi</span> ${tLink}`
-    + (t.tracking ? ` <code>${_rtEsc(t.tracking)}</code>` : '') + (o.shippedAt ? ` <span class="rt-age">· ${_rtAgo(o.shippedAt)}</span>` : '');
+    + (t.tracking ? ` <code>${_rtEsc(t.tracking)}</code>` : '') + (o.shippedAt ? ` <span class="rt-age">· ${_rtAgo(o.shippedAt)}${t.shippedBy === 'stock' ? ' · stok 0\'a düştü' : ''}</span>` : '');
   if (o.status === 'DONE' && t.cancelled) return `<span class="rt-age" style="color:#b91c1c">🚫 Depodan gönderim iptal edildi</span> ${tLink} ${inv.stock > 0 ? sendBtn : ''}`;
   if (o.status === 'DONE') return `<span class="rt-age" style="color:#a16207;font-weight:600">📤 Depodan gönderim talebi açık</span> ${tLink} <span class="rt-age">· ${_rtAgo(o.doneAt || o.at)}${t.status ? ` · ${_rtEsc(t.status)}` : ' · depo göndermeyi bekliyor'}</span>`;
   if (o.status === 'UNKNOWN') return `<span class="rt-age" style="color:#b45309">⚠️ Depodan gönderim belirsiz: ${_rtEsc(o.error || '')}</span>
