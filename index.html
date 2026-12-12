@@ -1371,6 +1371,8 @@ tr.row-cancelreq td:first-child { box-shadow: inset 4px 0 0 var(--red); }
         <option value="all">Deppo (UK depo): Tümü</option>
         <option value="INSTOCK">📦 Deppo'da stokta</option>
         <option value="TRANSIT">🚚 Yolda (kayıtlı, stok yok)</option>
+        <option value="OUTPEND">📤 Depodan gönderim bekliyor</option>
+        <option value="OUT">✈️ Depodan çıktı</option>
       </select>
       <select class="rt-select" onchange="_rtSort=this.value;renderReturnsList()">
         <option value="priority">Sıralama: Öncelik</option>
@@ -4502,14 +4504,19 @@ const RT_DEPPO_STEP = { precheck: 'Ön kontrol', login: 'Deppo oturumu', csrf: '
 function rtDeppoInv(r) {
   if (String(r.mktId) !== RT_DEPPO_MKT) return '';
   const d = r.deppo || {}, inv = d.inv;
+  const o = r.deppoOut || {}, t = o.transfer || {};
+  if (o.status === 'DONE' && t.shipped) return 'OUT';
+  if ((o.status === 'DONE' && !t.cancelled) || o.status === 'SENDING' || o.status === 'UNKNOWN') return 'OUTPEND';
   if (!inv) return '';   // stok henüz okunmadı — "yolda" sayma
-  return (inv.stock > 0 || inv.damaged > 0) ? 'INSTOCK' : 'TRANSIT';
+  if (inv.stock > 0 || inv.damaged > 0) return 'INSTOCK';
+  return inv.arrivedAt ? 'OUT' : 'TRANSIT';   // gelmişti, stok bitti → depodan çıkmış
 }
 function rtDeppoInvHtml(r) {
   const k = rtDeppoInv(r), inv = (r.deppo || {}).inv || {};
   if (k === 'INSTOCK') return `<span class="rt-age" style="color:#15803d;font-weight:600">✅ Depoda · stok ${Number(inv.stock) || 0}${inv.damaged ? ` (hasarlı ${inv.damaged})` : ''}</span>`
     + (inv.barcode ? ` <code style="cursor:pointer" title="Kopyala" onclick="navigator.clipboard.writeText('${_rtEsc(inv.barcode)}');showToast('Barkod kopyalandı')">${_rtEsc(inv.barcode)}</code>` : '')
-    + (inv.arrivedAt ? ` <span class="rt-age">· ${_rtAgo(inv.arrivedAt)} görüldü</span>` : '');
+    + (inv.arrivedAt ? ` <span class="rt-age">· ${_rtAgo(inv.arrivedAt)} görüldü</span>` : '') + ' ' + rtDeppoOutHtml(r);
+  if (k === 'OUT' || k === 'OUTPEND') return rtDeppoOutHtml(r);
   if (k === 'TRANSIT') return `<span class="rt-age">🚚 Henüz depoya ulaşmadı</span>` + (inv.barcode ? ` <code>${_rtEsc(inv.barcode)}</code>` : '') + (inv.at ? ` <span class="rt-age">· stok ${_rtAgo(inv.at)} okundu</span>` : '');
   if ((r.deppo || {}).status === 'DONE') return `<span class="rt-age">· stok bilgisi henüz okunmadı</span>`;
   return '';
@@ -4545,6 +4552,47 @@ function rtDeppoHtml(r) {
   }
   return `<div class="rt-trk" style="border-color:${m.c}33;background:${m.cb}">
     <div class="rt-trk-head" style="margin-bottom:0"><span class="rt-trk-title" style="color:${m.c}">${m.icon} ${m.label}</span>${detail}${btn ? `<span class="sp" style="flex:1"></span>${btn}` : ''}</div></div>`;
+}
+
+// Depodan US'e gönderim (Hazır Etiket ile: UPS · iade · SF faturası) — r.deppoOut
+function rtDeppoOutHtml(r) {
+  const o = r.deppoOut || {}, t = o.transfer || {}, inv = (r.deppo || {}).inv || {};
+  const id = `'${r.mktId}','${_rtEsc(String(r.id))}'`;
+  const tLink = o.transferId ? `<a class="rt-link" href="https://panel.deppo.uk/outgoing-inventory-transfers" target="_blank" rel="noopener">🧾 Gönderi #${_rtEsc(String(o.transferId))}</a>` : '';
+  const ask = `if(confirm('${_rtEsc(r.sid)} Deppo\\'dan ABD\\'ye gönderilsin mi?\\n\\nUPS iade etiketi (.com) + SF faturası eklenir, Deppo hizmet ücreti bakiyeden düşer.'))shipFromDeppoUI(${id},this,false)`;
+  const sendBtn = `<button class="rt-btn sm primary" onclick="${ask}">📤 Depodan gönder (US)</button>`;
+  if (o.status === 'SENDING') return `<span class="rt-age">📤 Depodan gönderim başladı ${_rtAgo(o.at)}</span>`;
+  if (o.status === 'DONE' && t.shipped) return `<span class="rt-age" style="color:#1d4ed8;font-weight:600">✈️ Depodan gönderildi</span> ${tLink}`
+    + (t.tracking ? ` <code>${_rtEsc(t.tracking)}</code>` : '') + (o.shippedAt ? ` <span class="rt-age">· ${_rtAgo(o.shippedAt)}</span>` : '');
+  if (o.status === 'DONE' && t.cancelled) return `<span class="rt-age" style="color:#b91c1c">🚫 Depodan gönderim iptal edildi</span> ${tLink} ${inv.stock > 0 ? sendBtn : ''}`;
+  if (o.status === 'DONE') return `<span class="rt-age" style="color:#a16207;font-weight:600">📤 Depodan gönderim talebi açık</span> ${tLink} <span class="rt-age">· ${_rtAgo(o.doneAt || o.at)}${t.status ? ` · ${_rtEsc(t.status)}` : ' · depo göndermeyi bekliyor'}</span>`;
+  if (o.status === 'UNKNOWN') return `<span class="rt-age" style="color:#b45309">⚠️ Depodan gönderim belirsiz: ${_rtEsc(o.error || '')}</span>
+    <a class="rt-link" href="https://panel.deppo.uk/outgoing-inventory-transfers" target="_blank" rel="noopener">🔎 Gönderiler</a>
+    <button class="rt-btn sm" onclick="if(confirm('Gönderim Deppo\\'da oluşmuş olabilir! Gönderiler\\'de ${_rtEsc(r.sid)} yoksa devam edin.\\n\\nYine de gönderilsin mi?'))shipFromDeppoUI(${id},this,true)">🔁 Yine de gönder</button>`;
+  if (o.status === 'ERROR') return `<span class="rt-age" style="color:#b91c1c">❌ Depodan gönderim: ${_rtEsc(o.error || '')}</span> ${inv.stock > 0 ? `<button class="rt-btn sm dark" onclick="${ask}">🔁 Tekrar dene</button>` : ''}`;
+  if (!(inv.stock > 0) && inv.arrivedAt) return `<span class="rt-age">✈️ Depodan çıkmış (stok 0)</span>`;
+  return inv.stock > 0 ? sendBtn : '';
+}
+async function shipFromDeppoUI(mktId, returnId, btn, force) {
+  const serverUrl = getServerUrl();
+  if (!serverUrl || !CFG.apiKey) { showToast('Ayarlar\'dan Sunucu URL ve API Key gir', 'error'); return; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Kuyruğa alınıyor…'; }
+  try {
+    const res = await fetch(`${serverUrl}/returns/deppo-out`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mktId, returnId, force: !!force }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok) throw new Error(d.error || `HTTP ${res.status}`);
+    showToast(d.msg || 'Depodan gönderim başladı');
+    const rr = _rtData[mktId] && _rtData[mktId][returnId];
+    if (rr) rr.deppoOut = { ...(rr.deppoOut || {}), status: 'SENDING', at: Date.now(), error: null };
+    [30000, 70000, 120000].forEach(t => setTimeout(() => { if (_rtPanelOpen) loadReturns().then(renderReturnsPanel); }, t));
+  } catch (e) {
+    showToast('Depodan gönderim başlatılamadı: ' + e.message, 'error');
+  } finally {
+    if (_rtPanelOpen) renderReturnsPanel();
+  }
 }
 
 async function sendReturnToDeppo(mktId, returnId, btn, force) {
