@@ -4502,15 +4502,16 @@ const RT_DEPPO_STEP = { precheck: 'Ön kontrol', login: 'Deppo oturumu', csrf: '
 function rtDeppoInv(r) {
   if (String(r.mktId) !== RT_DEPPO_MKT) return '';
   const d = r.deppo || {}, inv = d.inv;
-  if (inv && (inv.stock > 0 || inv.damaged > 0)) return 'INSTOCK';
-  return d.status === 'DONE' ? 'TRANSIT' : '';
+  if (!inv) return '';   // stok henüz okunmadı — "yolda" sayma
+  return (inv.stock > 0 || inv.damaged > 0) ? 'INSTOCK' : 'TRANSIT';
 }
 function rtDeppoInvHtml(r) {
   const k = rtDeppoInv(r), inv = (r.deppo || {}).inv || {};
   if (k === 'INSTOCK') return `<span class="rt-age" style="color:#15803d;font-weight:600">✅ Depoda · stok ${Number(inv.stock) || 0}${inv.damaged ? ` (hasarlı ${inv.damaged})` : ''}</span>`
     + (inv.barcode ? ` <code style="cursor:pointer" title="Kopyala" onclick="navigator.clipboard.writeText('${_rtEsc(inv.barcode)}');showToast('Barkod kopyalandı')">${_rtEsc(inv.barcode)}</code>` : '')
     + (inv.arrivedAt ? ` <span class="rt-age">· ${_rtAgo(inv.arrivedAt)} görüldü</span>` : '');
-  if (k === 'TRANSIT') return `<span class="rt-age">🚚 Henüz depoya ulaşmadı</span>` + (inv.barcode ? ` <code>${_rtEsc(inv.barcode)}</code>` : '');
+  if (k === 'TRANSIT') return `<span class="rt-age">🚚 Henüz depoya ulaşmadı</span>` + (inv.barcode ? ` <code>${_rtEsc(inv.barcode)}</code>` : '') + (inv.at ? ` <span class="rt-age">· stok ${_rtAgo(inv.at)} okundu</span>` : '');
+  if ((r.deppo || {}).status === 'DONE') return `<span class="rt-age">· stok bilgisi henüz okunmadı</span>`;
   return '';
 }
 function rtDeppoHtml(r) {
