@@ -1367,6 +1367,11 @@ tr.row-cancelreq td:first-child { box-shadow: inset 4px 0 0 var(--red); }
         <option value="MISSING">🔎 Cosity'de kayıt yok</option>
         <option value="NOLABEL">🏷️ Kayıtlı, etiket yüklenmedi</option>
       </select>
+      <select class="rt-select" onchange="_rtDeppo=this.value;renderReturnsList()">
+        <option value="all">Deppo (UK depo): Tümü</option>
+        <option value="INSTOCK">📦 Deppo'da stokta</option>
+        <option value="TRANSIT">🚚 Yolda (kayıtlı, stok yok)</option>
+      </select>
       <select class="rt-select" onchange="_rtSort=this.value;renderReturnsList()">
         <option value="priority">Sıralama: Öncelik</option>
         <option value="new">En yeni</option>
@@ -4348,6 +4353,7 @@ let _rtSf        = 'all';
 let _rtSort      = 'priority';
 let _rtAmz       = 'all';
 let _rtCos       = 'all';
+let _rtDeppo     = 'all';
 
 // Cosityship (Almanya iade deposu) kaydı — BASELINE (sistem öncesi) kayıtlarda hiçbir şey gösterilmez
 const RT_COS = {
@@ -4492,6 +4498,21 @@ const RT_DEPPO = {
   ERROR:      { label: 'Deppo kaydı yapılamadı',           icon: '❌', c: '#e11d48', cb: '#fff1f2' },
 };
 const RT_DEPPO_STEP = { precheck: 'Ön kontrol', login: 'Deppo oturumu', csrf: 'Deppo sayfası', search: 'Envanter arama', product: 'Ürün kaydı', cargo: 'Kargo şirketi', upload: 'Etiket yükleme', incoming: 'Depoya gönder', amazon: '.com iade / etiket', start: 'Başlangıç' };
+// Deppo stok durumu: INSTOCK (stok > 0) · TRANSIT (kayıtlı, stok yok) · '' (bilgi yok). Barkod gelmemiş üründe de olur.
+function rtDeppoInv(r) {
+  if (String(r.mktId) !== RT_DEPPO_MKT) return '';
+  const d = r.deppo || {}, inv = d.inv;
+  if (inv && (inv.stock > 0 || inv.damaged > 0)) return 'INSTOCK';
+  return d.status === 'DONE' ? 'TRANSIT' : '';
+}
+function rtDeppoInvHtml(r) {
+  const k = rtDeppoInv(r), inv = (r.deppo || {}).inv || {};
+  if (k === 'INSTOCK') return `<span class="rt-age" style="color:#15803d;font-weight:600">✅ Depoda · stok ${Number(inv.stock) || 0}${inv.damaged ? ` (hasarlı ${inv.damaged})` : ''}</span>`
+    + (inv.barcode ? ` <code style="cursor:pointer" title="Kopyala" onclick="navigator.clipboard.writeText('${_rtEsc(inv.barcode)}');showToast('Barkod kopyalandı')">${_rtEsc(inv.barcode)}</code>` : '')
+    + (inv.arrivedAt ? ` <span class="rt-age">· ${_rtAgo(inv.arrivedAt)} görüldü</span>` : '');
+  if (k === 'TRANSIT') return `<span class="rt-age">🚚 Henüz depoya ulaşmadı</span>` + (inv.barcode ? ` <code>${_rtEsc(inv.barcode)}</code>` : '');
+  return '';
+}
 function rtDeppoHtml(r) {
   if (String(r.mktId) !== RT_DEPPO_MKT) return '';
   const d = r.deppo || {}, s = d.status, a = r.amzReturn || {};
@@ -4510,7 +4531,7 @@ function rtDeppoHtml(r) {
   const m = RT_DEPPO[s] || RT_DEPPO.ERROR;
   let detail = '', btn = '';
   if (s === 'DONE') {
-    detail = `${pLink} ${d.productSource === 'list' ? '' : lbl} <span class="rt-age">${d.productSource === 'list' ? 'Deppo envanterinde kayıtlı' : _rtAgo(d.doneAt || d.at)}</span>`;
+    detail = `${pLink} ${d.productSource === 'list' ? '' : lbl} <span class="rt-age">${d.productSource === 'list' ? 'Deppo envanterinde kayıtlı' : _rtAgo(d.doneAt || d.at)}</span> ${rtDeppoInvHtml(r)}`;
   } else if (s === 'SENDING') {
     detail = `<span class="rt-age">başladı ${_rtAgo(d.at)} — “↻ Yenile” ile sonucu gör</span>`;
   } else {
@@ -4823,6 +4844,7 @@ function rtFiltered() {
   if (_rtCos === 'ERROR') list = list.filter(r => ['ERROR', 'UNKNOWN'].includes(rtCos(r)));
   else if (_rtCos === 'NOLABEL') list = list.filter(rtCosNoLabel);
   else if (_rtCos !== 'all') list = list.filter(r => rtCos(r) === _rtCos);
+  if (_rtDeppo !== 'all') list = list.filter(r => rtDeppoInv(r) === _rtDeppo);
   const q = _rtSearch.trim().toLowerCase();
   if (q) list = list.filter(r => [r.sid, r.buyerOrderId, r.asin, r.trackingNumber, r.rmaNumber, r.amazon?.rmaId, r.carrier, _rtStores[r.mktId], rtCosRs(r.cosity)]
     .some(v => v && String(v).toLowerCase().includes(q)));
@@ -4841,7 +4863,7 @@ let _rtLimit = RT_PAGE, _rtFilterSig = '', _rtObserver = null;
 function rtShowMore() { _rtLimit += RT_PAGE; renderReturnsList(true); }
 function renderReturnsList(keep = false) {
   const list = rtFiltered();
-  const sig = [_rtStatus, _rtMkt, _rtSearch, _rtSf, _rtAmz, _rtCos, _rtSort].join('|');
+  const sig = [_rtStatus, _rtMkt, _rtSearch, _rtSf, _rtAmz, _rtCos, _rtDeppo, _rtSort].join('|');
   if (sig !== _rtFilterSig && !keep) _rtLimit = RT_PAGE;
   _rtFilterSig = sig;
   const total = rtAllRecords(_rtStatus === 'DISMISSED').length;
