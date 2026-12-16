@@ -4631,7 +4631,10 @@ async function _amzRlShot() {
   _amzRl.busy = true;
   try {
     const d = await _amzRlApi('shot');
-    if (!d.ok) { _amzRlMsg('⚠️ ' + _rtEsc(d.error || 'görüntü alınamadı')); return; }
+    if (!d.ok) {
+      if (_amzRl.attach && /açık değil/.test(d.error || '')) { clearInterval(_amzRl.timer); _amzRl.attach = false; _amzRlMsg('✅ Doğrulama bitti — işlem kaldığı yerden devam ediyor. Pencereyi kapatabilirsin.'); return; }
+      _amzRlMsg('⚠️ ' + _rtEsc(d.error || 'görüntü alınamadı')); return;
+    }
     _amzRl.w = d.w; _amzRl.h = d.h;
     const img = document.getElementById('amz-rl-img'); if (img) img.src = 'data:image/jpeg;base64,' + d.img;
     const wh = document.getElementById('amz-rl-where'); if (wh) wh.textContent = d.where || '';
@@ -4662,10 +4665,13 @@ async function _amzRlFinish(btn) {
   } finally { btn.disabled = false; }
 }
 function _amzRlClose() {
-  clearInterval(_amzRl.timer); _amzRlApi('stop').catch(() => {});
+  clearInterval(_amzRl.timer); if (!_amzRl.attach) _amzRlApi('stop').catch(() => {});
+  _amzRl.attach = false;
   document.getElementById('amz-rl-ov')?.remove();
 }
+window.addEventListener('load', () => { if (location.hash === '#amzverify') setTimeout(() => openAmzRemoteLogin(), 1200); });
 async function openAmzRemoteLogin() {
+  _amzRl.attach = false;
   const serverUrl = getServerUrl();
   if (!serverUrl || !CFG.apiKey) { showToast('Ayarlar\'dan Sunucu URL ve API Key gir', 'error'); return; }
   document.getElementById('amz-rl-ov')?.remove();
@@ -4697,11 +4703,22 @@ async function openAmzRemoteLogin() {
     <div id="amz-rl-msg" style="font-size:13px;margin:8px 0;min-height:18px"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="rt-btn sm" onclick="_amzRlClose()">Kapat</button>
-      <button class="rt-btn sm dark" onclick="_amzRlFinish(this)">✅ Girişi tamamla</button>
+      <button class="rt-btn sm dark" id="amz-rl-finish" onclick="_amzRlFinish(this)">✅ Girişi tamamla</button>
     </div></div>`;
   document.body.appendChild(ov);
   document.getElementById('amz-rl-img').addEventListener('click', _amzRlTap);
   document.getElementById('amz-rl-text').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); _amzRlType(); } });
+  // Bekleyen canlı doğrulama varsa (bir .com işlemi Amazon doğrulamasında) doğrudan ona bağlan
+  const st = await _amzRlApi('status').catch(() => ({}));
+  if (st && st.open && st.external) {
+    _amzRl.attach = true;
+    document.getElementById('amz-rl-start').style.display = 'none';
+    document.getElementById('amz-rl-acc').style.display = 'none';
+    document.getElementById('amz-rl-finish').style.display = 'none';
+    _amzRlMsg(`🤖 <b>Doğrulama bekliyor${st.title ? ' — ' + _rtEsc(st.title) : ''}</b>: görüntüde “I am human” kutusuna / doğrulamaya dokun. Geçince işlem kendiliğinden devam eder.`);
+    await _amzRlShot();
+    clearInterval(_amzRl.timer); _amzRl.timer = setInterval(_amzRlShot, 2000);
+  }
   document.getElementById('amz-rl-start').onclick = async (e) => {
     const b = e.currentTarget; b.disabled = true; _amzRlMsg('⏳ Tarayıcı açılıyor…');
     try {
