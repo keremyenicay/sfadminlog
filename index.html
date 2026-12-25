@@ -1300,12 +1300,19 @@ td{padding:11px 16px;}
   #profit-view,#msg-view,#search-view{left:var(--sbw)!important;top:0!important;}
   #returns-view{left:var(--sbw);}
 }
+@media (max-width:1700px) and (min-width:761px){
+  #returns-view .rt-app{grid-template-columns:minmax(0,1fr) 420px;}
+  #returns-view .rt-app.nodet{grid-template-columns:minmax(0,1fr) 0;}
+  #returns-view .rt-sb{position:fixed;top:0;left:var(--sbw);bottom:0;width:250px;z-index:9;transform:translateX(-110%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:12px 0 40px rgba(15,23,42,.12);}
+  #returns-view .rt-app.sbopen .rt-sb{transform:none;visibility:visible;}
+  #returns-view .rt-app.sbopen .rt-scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.2);z-index:8;}
+  #returns-view .rt-btn.rt-menu-btn{display:inline-flex;}
+}
 @media (max-width:1280px) and (min-width:1101px){
-  #returns-view .rt-app{grid-template-columns:200px minmax(0,1fr) 380px;}
-  #returns-view .rt-app.nodet{grid-template-columns:200px minmax(0,1fr) 0;}
+  #returns-view .rt-app{grid-template-columns:minmax(0,1fr) 380px;}
 }
 @media (max-width:1100px) and (min-width:761px){
-  #returns-view .rt-app,#returns-view .rt-app.nodet{grid-template-columns:200px minmax(0,1fr);}
+  #returns-view .rt-app,#returns-view .rt-app.nodet{grid-template-columns:minmax(0,1fr);}
 }
 @media (max-width:760px){
   .app-sb{transform:translateX(-105%);transition:transform .2s;width:264px;z-index:96;}
@@ -1409,15 +1416,45 @@ td{padding:11px 16px;}
   .msg-split{padding:12px;}
   .msg-autobar{padding:8px 12px 0;}
 }
+
+/* Sipariş Ara */
+#search-view{background:#f6f7fb;}
+#search-view .search-inner{max-width:900px;margin:0;padding:18px 24px calc(24px + var(--safe-bot));}
+.search-input{border-radius:10px;border:1px solid var(--ux-line);box-shadow:none;font-size:14px;padding:11px 14px;}
+.search-input:focus{border-color:#a5b4fc;box-shadow:0 0 0 3px var(--ux-acc2);}
+.search-btn{border-radius:10px;background:var(--ux-acc);padding:10px 20px;}
+.search-card{border-radius:12px;border-color:var(--ux-line);box-shadow:none;}
+/* Mağaza takibi: menüden açılan tam sayfa */
+#sw-overlay.sw-page{z-index:62!important;background:#f6f7fb!important;backdrop-filter:none!important;padding:0!important;align-items:stretch!important;}
+.sw-page .sw-box{max-width:none!important;border-radius:0!important;box-shadow:none!important;background:#f6f7fb!important;padding:0 24px 24px!important;min-height:100%;}
+.sw-page .sw-head{position:sticky;top:0;z-index:5;margin:0 -24px;padding:12px 24px;padding-top:calc(12px + var(--safe-top));background:#fff;border-bottom:1px solid var(--ux-line);}
+.sw-page .sw-head .icon-btn{width:34px;height:34px;border-radius:8px;}
+.sw-page table thead tr{background:#fafbfd!important;}
+.sw-page table th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--ux-line);}
+.sw-page [style*="border-radius:12px"]{background:#fff;}
+/* Ayarlar */
+#config-overlay{background:rgba(15,23,42,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+#config-box{background:#fff;border:1px solid var(--ux-line);border-radius:14px;box-shadow:0 24px 64px rgba(15,23,42,.18);backdrop-filter:none;padding:28px 26px;}
+.cfg-logo-mark{width:44px;height:44px;border-radius:11px;font-size:19px;box-shadow:none;}
+.cfg-input{border-radius:9px;border-color:var(--ux-line);padding:11px 13px;font-size:13px;box-shadow:none;}
+.cfg-input:focus{border-color:#a5b4fc;box-shadow:0 0 0 3px var(--ux-acc2);}
+@media (min-width:761px){ #sw-overlay.sw-page{left:var(--sbw)!important;} }
+@media (max-width:760px){
+  #sw-overlay.sw-page{top:calc(52px + var(--safe-top))!important;}
+  .sw-page .sw-box{padding:0 12px 20px!important;}
+  .sw-page .sw-head{margin:0 -12px;padding:8px 12px;}
+  .sw-page .sw-head .rt-crumb{display:none;}
+  #search-view .search-inner{padding:12px;}
+}
 </style>
 </head>
 <body data-view="orders">
 
 <!-- MAĞAZA TAKİBİ -->
-<div id="sw-overlay" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;" onclick="if(event.target===this)closeStoreWatch()">
-  <div style="background:var(--bg2,#fff);color:var(--text);width:100%;max-width:980px;border-radius:18px;box-shadow:0 20px 60px rgba(15,23,42,.25);padding:20px;display:flex;flex-direction:column;gap:14px;">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div style="font-size:18px;font-weight:800;flex:1;">🏪 Mağaza Takibi</div>
+<div id="sw-overlay" class="sw-page" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;" onclick="if(event.target===this)closeStoreWatch()">
+  <div class="sw-box" style="background:var(--bg2,#fff);color:var(--text);width:100%;max-width:980px;border-radius:18px;box-shadow:0 20px 60px rgba(15,23,42,.25);padding:20px;display:flex;flex-direction:column;gap:14px;">
+    <div class="sw-head" style="display:flex;align-items:center;gap:10px;">
+      <div style="flex:1;min-width:0"><div class="rt-crumb">Panel / Mağaza takibi</div><div style="font-size:18px;font-weight:800;">Mağaza takibi</div></div>
       <button class="icon-btn" onclick="swRefresh()" title="Yenile">↻</button>
       <button class="icon-btn" onclick="closeStoreWatch()" title="Kapat">✕</button>
     </div>
@@ -1689,7 +1726,11 @@ td{padding:11px 16px;}
 </div>
 
 <!-- SİPARİŞ ARAMA VIEW -->
-<div id="search-view">
+<div id="search-view" class="ux-view">
+  <div class="ux-top">
+    <div style="min-width:0"><div class="rt-crumb">Panel / Ara</div><h1>Sipariş ara</h1></div>
+    <span class="sp"></span>
+  </div>
   <div class="search-inner">
     <div class="search-bar">
       <input class="search-input" id="search-input" type="text" placeholder="Sipariş No, Takip No, ASIN, Buyer Order ID..." autocomplete="off" autocorrect="off" autocapitalize="off" onkeydown="if(event.key==='Enter')runSearch()">
@@ -3063,18 +3104,23 @@ async function doSkip(sid, mktId) {
 
 // ─── Ortak sol menü: ekranlar arası geçiş ─────────────────────────────────────
 function appCurrent() {
+  if (typeof _swOpen !== 'undefined' && _swOpen) return 'watch';
+  return appView();
+}
+function appView() {
   return (typeof _msgPanelOpen !== 'undefined' && _msgPanelOpen) ? 'msg'
     : (typeof _profitPanelOpen !== 'undefined' && _profitPanelOpen) ? 'profit'
     : (typeof _searchPanelOpen !== 'undefined' && _searchPanelOpen) ? 'search'
     : (typeof _rtPanelOpen !== 'undefined' && _rtPanelOpen) ? 'returns' : 'orders';
 }
 const APP_TOGGLE = { msg: () => toggleMsgPanel(), profit: () => toggleProfitPanel(), search: () => toggleSearchPanel(), returns: () => toggleReturnsPanel() };
-const APP_TITLE = { orders: 'Siparişler', msg: 'Mesajlar', profit: 'Kâr raporu', search: 'Sipariş ara', returns: 'İadeler' };
+const APP_TITLE = { watch: 'Mağaza takibi', orders: 'Siparişler', msg: 'Mesajlar', profit: 'Kâr raporu', search: 'Sipariş ara', returns: 'İadeler' };
 function appGo(v) {
   document.body.classList.remove('sbopen');
-  if (v === 'watch') { openStoreWatch(); return; }
   if (v === 'settings') { openSettings(); return; }
-  const cur = appCurrent();
+  if (typeof _swOpen !== 'undefined' && _swOpen && v !== 'watch') closeStoreWatch();
+  if (v === 'watch') { openStoreWatch(); appSync(); return; }
+  const cur = appView();
   if (cur === v) return;
   if (cur !== 'orders') APP_TOGGLE[cur]();
   if (v !== 'orders') APP_TOGGLE[v]();
@@ -5338,7 +5384,7 @@ function rtLoadFilters() {
 function rtSetFilter(name, val) {
   if (name === '_rtComRef') _rtComRef = val; else if (name === '_rtSellerRef') _rtSellerRef = val;
   else if (name === '_rtSort') _rtSort = val; else if (name === '_rtTab') _rtTab = val;
-  else if (name === '_rtMkt') _rtMkt = val || null; else if (name === '_rtStatus') _rtStatus = val;
+  else if (name === '_rtMkt') { _rtMkt = val || null; document.getElementById('rt-app')?.classList.remove('sbopen'); } else if (name === '_rtStatus') _rtStatus = val;
   rtSaveFilters(); renderReturnsPanel();
 }
 function rtSetWh(v) {
@@ -5985,7 +6031,7 @@ function openStoreWatch() {
   if (!fm.options.length) fm.innerHTML = Object.entries(SW_MP).map(([mp, [f, cc]]) => `<option value="${mp}">${f} ${cc}</option>`).join('');
   swRefresh();
 }
-function closeStoreWatch() { _swOpen = false; clearTimeout(_swTimer); document.getElementById('sw-overlay').style.display = 'none'; }
+function closeStoreWatch() { _swOpen = false; clearTimeout(_swTimer); document.getElementById('sw-overlay').style.display = 'none'; if (typeof appSync === 'function') appSync(); }
 
 async function swRefresh() {
   clearTimeout(_swTimer);
