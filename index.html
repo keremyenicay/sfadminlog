@@ -1005,56 +1005,137 @@ tr.row-cancelreq td:first-child { box-shadow: inset 4px 0 0 var(--red); }
 .search-empty { text-align:center; padding:40px 16px; color:var(--text3); font-size:14px; }
 
 /* ═══ İADELER ═══ */
-#returns-view{display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;background:linear-gradient(135deg,#fdf2f8 0%,#f4f7fb 55%,#eef6ff 100%);overflow-y:auto;}
-.rt-wrap{max-width:1040px;margin:0 auto;padding:16px 16px calc(24px + var(--safe-bot));}
-.rt-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
-.rt-actions .rt-meta{flex:1;min-width:160px;font-size:11px;color:var(--text3);text-align:right;}
-.rt-btn{border:1px solid var(--border);background:var(--bg1);color:var(--text2);font-family:var(--sans);font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer;transition:all .15s;white-space:nowrap;}
-.rt-btn:hover{border-color:rgba(15,23,42,.2);transform:translateY(-1px);}
-.rt-btn:disabled{opacity:.55;cursor:wait;transform:none;}
-.rt-btn.primary{background:linear-gradient(135deg,#db2777,#f97316);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(219,39,119,.25);}
+#returns-view{display:none;position:fixed;inset:0;z-index:60;background:#f6f7fb;font-family:var(--sans);color:var(--text);--rt-line:#e7eaf1;--rt-line2:#eef1f6;--rt-acc:#4f46e5;--rt-acc2:#eef2ff;--rt-side:#0b1220;}
+.rt-app{display:grid;grid-template-columns:244px minmax(0,1fr) 430px;height:100%;}
+.rt-app.nodet{grid-template-columns:244px minmax(0,1fr) 0;}
+/* sol menü */
+.rt-sb{background:var(--rt-side);color:#cbd5e1;display:flex;flex-direction:column;padding:14px 12px calc(12px + var(--safe-bot));gap:2px;overflow-y:auto;padding-top:calc(14px + var(--safe-top));}
+.rt-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;color:#fff;font-weight:800;font-size:15px;}
+.rt-logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#f97316,#facc15);display:grid;place-items:center;color:#0b1220;font-weight:900;}
+.rt-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#94a3b8;font-weight:500;font-size:13px;cursor:pointer;border:0;background:none;text-align:left;width:100%;font-family:inherit;}
+.rt-nav:hover{background:#111a2e;color:#e2e8f0;}
+.rt-nav.on{background:#1e293b;color:#fff;}
+.rt-nav .c{margin-left:auto;font:600 11px var(--mono);color:#64748b;background:#0f172a;border-radius:6px;padding:1px 6px;}
+.rt-nav.on .c{color:#c7d2fe;background:#312e81;}
+.rt-nav .d{width:8px;height:8px;border-radius:50%;flex:none;}
+.rt-grp{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#475569;padding:14px 10px 6px;}
+.rt-sbfoot{margin-top:auto;border-top:1px solid #1e293b;padding:12px 8px 0;font-size:12px;color:#64748b;display:grid;gap:6px;}
+.rt-sbfoot a{color:#94a3b8;}
+.rt-ok{color:#34d399}.rt-bad{color:#f87171}
+/* orta */
+.rt-main2{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--rt-line);}
+.rt-top2{display:flex;align-items:center;gap:10px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--rt-line);padding-top:calc(12px + var(--safe-top));}
+.rt-top2 h1{margin:0;font-size:18px;letter-spacing:-.3px;font-weight:800;}
+.rt-crumb{color:var(--text3);font-size:12px;}
+.rt-top2 .sp{flex:1;}
+.rt-btn.rt-menu-btn{display:none;}
+.rt-btn{border:1px solid var(--rt-line,var(--border));background:#fff;color:var(--text2);font-family:var(--sans);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
+.rt-btn:hover{border-color:#cbd5e1;background:#fafbfd;}
+.rt-btn:disabled{opacity:.55;cursor:wait;}
+.rt-btn.primary{background:var(--rt-acc,#4f46e5);color:#fff;border-color:var(--rt-acc,#4f46e5);box-shadow:0 1px 2px rgba(79,70,229,.3);}
 .rt-btn.dark{background:#0f172a;color:#fff;border-color:#0f172a;}
-.rt-btn.sm{font-size:11px;padding:5px 9px;border-radius:8px;}
-.rt-banner{background:#fff1f2;border:1px solid #fecdd3;color:#be123c;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:600;margin-bottom:12px;}
-.rt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;}
-.rt-card{background:var(--bg1);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px rgba(15,23,42,.04);cursor:pointer;transition:all .15s;position:relative;overflow:hidden;}
-.rt-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#94a3b8);}
-.rt-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,23,42,.08);}
-.rt-card.active{outline:2px solid var(--c,#94a3b8);outline-offset:-2px;}
-.rt-card-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);}
-.rt-card-val{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--c,var(--text));margin-top:4px;line-height:1.1;}
-.rt-card-sub{font-size:11px;color:var(--text3);margin-top:3px;font-family:var(--mono);}
-.rt-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
-.rt-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
-.rt-chip{border:1px solid var(--border);background:var(--bg1);color:var(--text2);font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;}
-.rt-chip.active{background:#0f172a;color:#fff;border-color:#0f172a;}
-.rt-chip .n{font-family:var(--mono);font-size:11px;opacity:.75;margin-left:4px;}
-.rt-search{flex:1;min-width:200px;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg1);color:var(--text);}
-.rt-select{padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:12px;background:var(--bg1);color:var(--text2);font-weight:600;}
-.rt-count{font-size:11px;color:var(--text3);margin:4px 2px 8px;}
-.rt-item{background:var(--bg1);border:1px solid var(--border);border-left:4px solid var(--c,#94a3b8);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,.04);}
-.rt-top{display:flex;gap:12px;align-items:flex-start;}
-.rt-img{width:64px;height:64px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--border);flex-shrink:0;}
-.rt-main{flex:1;min-width:0;}
-.rt-ids{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;}
-.rt-id{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);cursor:pointer;}
-.rt-id small{font-family:var(--sans);font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-right:4px;}
-.rt-id.buyer{color:var(--seller-blue);}
-.rt-sub{font-size:11px;color:var(--text3);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px;}
-.rt-sub b{color:var(--text2);font-weight:600;}
-.rt-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;max-width:44%;}
-.rt-verdict{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:6px 10px;border-radius:10px;background:var(--cb,#f1f5f9);color:var(--c,#475569);white-space:nowrap;}
-.rt-pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#475569;white-space:nowrap;}
-.rt-age{font-size:11px;font-weight:700;color:var(--text3);}
-.rt-age.bad{color:#e11d48;}
-.rt-amz{margin-top:10px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;}
-.rt-amz-title{font-size:13px;font-weight:700;color:var(--text);}
-.rt-amz-msg{font-size:11px;color:var(--text3);margin-top:2px;}
-.rt-money{text-align:right;font-family:var(--mono);font-size:12px;color:var(--text2);white-space:nowrap;}
-.rt-money b{font-size:15px;}
+.rt-btn.sm{font-size:12px;padding:5px 9px;}
+.rt-btn.danger{color:#e11d48;border-color:rgba(225,29,72,.3);background:#fff1f2;}
+.rt-dd{position:relative;}
+.rt-dd-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--rt-line);border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.14);padding:6px;min-width:230px;z-index:20;}
+.rt-dd.open .rt-dd-menu{display:block;}
+.rt-dd-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;font:500 13px var(--sans);color:var(--text2);cursor:pointer;}
+.rt-dd-menu button:hover{background:#f1f5f9;}
+.rt-kpis{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-bottom:1px solid var(--rt-line);}
+.rt-kpi{padding:12px 20px;border-right:1px solid var(--rt-line2);cursor:pointer;text-align:left;border-top:0;border-bottom:0;border-left:0;background:none;font-family:inherit;}
+.rt-kpi:last-child{border-right:0;}.rt-kpi:hover{background:#fafbff;}.rt-kpi.on{box-shadow:inset 0 -2px 0 var(--rt-acc);}
+.rt-kpi .l{font-size:11.5px;color:var(--text3);font-weight:500;}
+.rt-kpi .v{font-size:21px;font-weight:700;letter-spacing:-.6px;margin-top:3px;color:var(--c,var(--text));}
+.rt-kpi .s{font-size:11.5px;margin-top:1px;color:var(--text3);}
+#rt-banner:empty{display:none;}
+.rt-warn{display:flex;align-items:center;gap:8px;background:#fff7ed;border-bottom:1px solid #fed7aa;color:#9a3412;padding:8px 20px;font-size:12.5px;font-weight:600;}
+.rt-warn.red{background:#fff1f2;border-color:#fecdd3;color:#be123c;}
+.rt-warn .sp{flex:1;}.rt-warn u{cursor:pointer;}
+.rt-warn-list{background:#fffbf5;border-bottom:1px solid #fed7aa;padding:6px 20px 10px;font-size:12.5px;color:#9a3412;display:grid;gap:4px;}
+.rt-bar{display:flex;gap:8px;align-items:center;padding:10px 20px;background:#fff;border-bottom:1px solid var(--rt-line);flex-wrap:wrap;}
+.rt-search{flex:0 1 300px;min-width:180px;border:1px solid var(--rt-line);border-radius:8px;padding:7px 11px;font:13px var(--sans);background:#f8fafc;color:var(--text);box-sizing:border-box;}
+.rt-select{border:1px dashed #cbd5e1;border-radius:8px;padding:6px 26px 6px 10px;font:600 12px var(--sans);color:var(--text2);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2364748b' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;appearance:none;-webkit-appearance:none;cursor:pointer;max-width:190px;text-overflow:ellipsis;}
+.rt-select.on{border-style:solid;border-color:#c7d2fe;background-color:var(--rt-acc2);color:#3730a3;}
+.rt-bar .sp{flex:1;}
+.rt-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 20px 0;font-size:12px;color:var(--text3);}
+.rt-tags:empty{display:none;}
+.rt-tag{background:var(--rt-acc2);color:#3730a3;border:1px solid #c7d2fe;border-radius:999px;padding:2px 9px;font-weight:600;cursor:pointer;}
+.rt-tags u{cursor:pointer;}
+.rt-tabs{display:flex;gap:18px;padding:0 20px;background:#fff;border-bottom:1px solid var(--rt-line);overflow-x:auto;}
+.rt-tab{padding:10px 0;font-weight:600;color:var(--text3);border:0;border-bottom:2px solid transparent;font-size:12.5px;background:none;cursor:pointer;white-space:nowrap;font-family:inherit;}
+.rt-tab.on{color:var(--text);border-color:var(--rt-acc);}
+.rt-tab span{font:600 11px var(--mono);color:var(--text3);margin-left:5px;}
+.rt-tbl{flex:1;overflow:auto;min-height:0;}
+#rt-selbar{position:sticky;top:0;z-index:6;}
+.rt-selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0f172a;color:#fff;padding:8px 20px;font-size:12px;font-weight:700;}
+.rt-selbar .sp{flex:1;}
+.rt-selbar .rt-btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2);}
+.rt-selbar .rt-btn.danger{background:#e11d48;border-color:#e11d48;color:#fff;}
+table.rt-t{width:100%;border-collapse:collapse;}
+.rt-t th{position:sticky;top:0;z-index:2;background:#fafbfd;text-align:left;font-size:11px;font-weight:600;color:var(--text3);padding:8px 10px;border-bottom:1px solid var(--rt-line);white-space:nowrap;}
+.rt-t td{padding:10px;border-bottom:1px solid var(--rt-line2);vertical-align:middle;background:#fff;}
+.rt-t th:first-child,.rt-t td:first-child{padding-left:20px;width:22px;}
+.rt-t th:last-child,.rt-t td:last-child{padding-right:20px;}
+.rt-row{cursor:pointer;}
+.rt-row:hover td{background:#fafbff;}
+.rt-row.open td{background:#f5f7ff;}
+.rt-row.open td:first-child{box-shadow:inset 3px 0 0 var(--rt-acc);}
+.rt-row.dismissed td{opacity:.6;}
+.rt-cb{width:16px;height:16px;accent-color:var(--rt-acc);cursor:pointer;}
+.rt-prod{display:flex;gap:10px;align-items:center;min-width:0;}
+.rt-im{width:36px;height:36px;border-radius:8px;background:#f1f5f9;border:1px solid var(--rt-line);object-fit:contain;flex:none;}
+.rt-oid{font:600 12.5px var(--mono);white-space:nowrap;}
+.rt-sub2{font-size:11.5px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px;}
+.rt-flag{font-size:10.5px;font-weight:700;color:var(--text3);border:1px solid var(--rt-line);border-radius:5px;padding:0 5px;margin-right:6px;}
+.rt-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;color:var(--c,#64748b);background:var(--cb,#f1f5f9);}
+.rt-st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+.rt-t td.c-sts{display:none;}
+.rt-mon{font:600 12.5px var(--mono);text-align:right;white-space:nowrap;}
+.rt-agec{font-size:12px;color:var(--text3);text-align:right;white-space:nowrap;}
+.rt-agec.bad{color:#e11d48;font-weight:700;}
+.rt-foot2{display:flex;align-items:center;gap:8px;padding:9px 20px;background:#fff;border-top:1px solid var(--rt-line);font-size:12px;color:var(--text3);padding-bottom:calc(9px + var(--safe-bot));}
+.rt-empty{text-align:center;padding:48px 16px;color:var(--text3);font-size:14px;}
+.rt-more{padding:14px;text-align:center;color:var(--rt-acc);font-weight:600;cursor:pointer;background:#fff;}
+/* sağ detay */
+.rt-dp{background:#fff;overflow-y:auto;min-height:0;padding-bottom:var(--safe-bot);}
+.rt-dp-empty{display:grid;place-items:center;height:100%;color:var(--text3);font-size:13px;padding:24px;text-align:center;}
+.rt-dh{padding:16px 22px 14px;border-bottom:1px solid var(--rt-line);padding-top:calc(16px + var(--safe-top));position:sticky;top:0;background:#fff;z-index:3;}
+.rt-dh .r1{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);}
+.rt-dh .x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--text3);cursor:pointer;line-height:1;}
+.rt-dh h2{font:700 16px var(--mono);margin:8px 0 2px;letter-spacing:-.3px;cursor:pointer;}
+.rt-dh .bid{font-size:12px;color:var(--text3);}
+.rt-dh .bid b{font-family:var(--mono);color:var(--seller-blue);font-weight:600;cursor:pointer;}
+.rt-chips2{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.rt-dact{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.rt-sec{padding:14px 22px;border-bottom:1px solid var(--rt-line2);}
+.rt-sec h4{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text3);display:flex;align-items:center;gap:8px;}
+.rt-sec h4 .rt-st{margin-left:auto;text-transform:none;letter-spacing:0;}
+.rt-kv{display:grid;grid-template-columns:118px 1fr;gap:7px 12px;font-size:12.5px;align-items:baseline;}
+.rt-kv .k{color:var(--text3);}
+.rt-kv code{font:12px var(--mono);background:#f1f5f9;padding:1px 6px;border-radius:5px;word-break:break-all;}
+.rt-note{background:#f8fafc;border:1px solid var(--rt-line);border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--text2);margin-bottom:10px;}
+.rt-dp .rt-trk{margin:0;border:0;border-radius:0;padding:14px 22px;background:#fff;border-bottom:1px solid var(--rt-line2);}
+.rt-dp .rt-trk .rt-tl{flex-wrap:wrap;row-gap:10px;}
+.rt-dp .rt-trk .rt-step{min-width:78px;}
+.rt-vtl{position:relative;margin-left:4px;}
+.rt-ev{position:relative;padding:0 0 13px 22px;}
+.rt-ev::before{content:'';position:absolute;left:4px;top:14px;bottom:0;width:2px;background:var(--rt-line);}
+.rt-ev:last-child::before{display:none;}
+.rt-ev .p{position:absolute;left:0;top:3px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #cbd5e1;box-sizing:border-box;}
+.rt-ev.ok .p{background:#059669;border-color:#059669;}
+.rt-ev.ok::before{background:#a7f3d0;}
+.rt-ev.warn .p{border-color:#e11d48;}
+.rt-ev .t{font-weight:600;font-size:12.5px;}
+.rt-ev .w{font-size:11.5px;color:var(--text3);}
+.rt-ev.todo .t{color:var(--text3);font-weight:500;}
+.rt-links{display:flex;gap:6px;flex-wrap:wrap;padding:14px 22px;}
+.rt-links .sp{flex:1;}
+.rt-link{font-size:12px;font-weight:600;color:var(--seller-blue);text-decoration:none;padding:5px 9px;border:1px solid rgba(2,132,199,.25);border-radius:8px;background:rgba(2,132,199,.06);white-space:nowrap;}
+.rt-link:hover{background:rgba(2,132,199,.12);}
+/* detay içindeki eski bileşenler (Cosity / Deppo / takip) */
 .rt-trk{margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:linear-gradient(180deg,#f8fafc,#fff);}
 .rt-trk-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
-.rt-trk-title{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);}
+.rt-trk-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);}
 .rt-trk-stage{font-size:13px;font-weight:800;color:#0f172a;}
 .rt-trk-warn{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;}
 .rt-trk-warn.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}
@@ -1074,28 +1155,39 @@ tr.row-cancelreq td:first-child { box-shadow: inset 4px 0 0 var(--red); }
 .rt-step.warn::after{background:#fff;border-color:#e11d48;}
 .rt-step-l{font-size:10px;font-weight:700;color:var(--text2);}
 .rt-step-d{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:1px;}
-.rt-foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;}
-.rt-foot .rt-checked{flex:1;text-align:right;font-size:10px;color:var(--text3);min-width:120px;}
-.rt-link{font-size:11px;font-weight:700;color:var(--seller-blue);text-decoration:none;padding:5px 9px;border:1px solid rgba(2,132,199,.25);border-radius:8px;background:rgba(2,132,199,.06);white-space:nowrap;}
-.rt-link:hover{background:rgba(2,132,199,.12);}
-.rt-cb{width:18px;height:18px;margin-top:4px;accent-color:#db2777;cursor:pointer;flex-shrink:0;}
-.rt-item.sel{box-shadow:0 0 0 2px #db2777,0 4px 14px rgba(219,39,119,.12);}
-.rt-item.dismissed{opacity:.72;border-left-color:#94a3b8;}
-.rt-btn.danger{color:#e11d48;border-color:rgba(225,29,72,.3);background:#fff1f2;}
-.rt-btn.danger:hover{background:#ffe4e6;}
-#rt-selbar{position:sticky;top:0;z-index:5;margin-bottom:8px;}
-.rt-selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0f172a;color:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 6px 20px rgba(15,23,42,.25);font-size:12px;font-weight:700;}
-.rt-selbar .sp{flex:1;}
-.rt-selbar .rt-btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2);}
-.rt-selbar .rt-btn.danger{background:#e11d48;border-color:#e11d48;color:#fff;}
-.rt-empty{text-align:center;padding:40px 16px;color:var(--text3);font-size:14px;background:var(--bg1);border:1px dashed var(--border);border-radius:14px;}
-@media (max-width:640px){
-  .rt-top{flex-wrap:wrap;}
-  .rt-img{width:52px;height:52px;}
-  .rt-side{max-width:100%;width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;}
-  .rt-card-val{font-size:20px;}
-  .rt-amz{grid-template-columns:1fr;}
-  .rt-money{text-align:left;}
+.rt-age{font-size:11px;font-weight:600;color:var(--text3);}
+.rt-age.bad{color:#e11d48;}
+.rt-scrim{display:none;}
+/* dar ekranlar */
+@media (max-width:1280px){ .rt-app{grid-template-columns:220px minmax(0,1fr) 380px;} .rt-app.nodet{grid-template-columns:220px minmax(0,1fr) 0;} .rt-kpi{padding:10px 14px;} }
+@media (max-width:1100px){
+  .rt-app,.rt-app.nodet{grid-template-columns:220px minmax(0,1fr);}
+  .rt-dp{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);box-shadow:-12px 0 40px rgba(15,23,42,.18);z-index:8;transform:translateX(105%);transition:transform .2s;}
+  .rt-app:not(.nodet) .rt-dp{transform:none;}
+  .rt-app:not(.nodet) .rt-scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.25);z-index:7;}
+}
+@media (max-width:760px){
+  .rt-app,.rt-app.nodet{grid-template-columns:minmax(0,1fr);}
+  .rt-sb{position:fixed;top:0;left:0;bottom:0;width:260px;z-index:9;transform:translateX(-105%);transition:transform .2s;}
+  .rt-app.sbopen .rt-sb{transform:none;}
+  .rt-app.sbopen .rt-scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:8;}
+  .rt-btn.rt-menu-btn{display:inline-flex;}
+  .rt-top2{padding:10px 12px;padding-top:calc(10px + var(--safe-top));}
+  .rt-top2 h1{font-size:16px;}.rt-crumb,.rt-hide-m{display:none;}
+  .rt-kpis{grid-template-columns:repeat(5,minmax(118px,1fr));overflow-x:auto;}
+  .rt-kpi{padding:9px 12px;}.rt-kpi .v{font-size:18px;}
+  .rt-bar{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;}.rt-search{min-width:180px;}
+  .rt-tabs{padding:0 12px;}.rt-tags{padding:8px 12px 0;}.rt-warn{padding:8px 12px;}
+  .rt-t thead{display:none;}
+  .rt-t,.rt-t tbody{display:block;}
+  .rt-t tr.rt-row{display:grid;grid-template-columns:22px 1fr auto;gap:6px 10px;padding:10px 12px;border-bottom:1px solid var(--rt-line2);background:#fff;}
+  .rt-t tr.rt-row td{padding:0;border:0;background:none;}
+  .rt-t td:first-child{padding:0;width:auto;}
+  .rt-t td.c-prod{grid-column:2;}.rt-t td.c-mon{grid-column:3;grid-row:1;}
+  .rt-t td.c-st,.rt-t td.c-age{display:none;}
+  .rt-t tr.rt-row td.c-sts{grid-column:2 / span 2;display:flex;gap:5px;flex-wrap:wrap;}
+  .rt-sub2{max-width:60vw;}
+  .rt-dp{width:100%;}
 }
 </style>
 </head>
@@ -1328,63 +1420,95 @@ tr.row-cancelreq td:first-child { box-shadow: inset 4px 0 0 var(--red); }
 
 <!-- İADELER VIEW -->
 <div id="returns-view">
-  <div class="rt-wrap">
-    <div class="rt-actions">
-      <button class="rt-btn primary" onclick="scanReturns(false,this)">🔄 İadeleri Tara</button>
-      <button class="rt-btn" onclick="if(confirm('Para iadesi alınmamış TÜM iadeler .com\'da yeniden kontrol edilsin mi?\n(Tur başına en fazla 40 sipariş — kalanı sonraki turda.)'))scanReturns(true,this)">⚡ Zorla Kontrol</button>
-      <button class="rt-btn" onclick="loadReturns().then(renderReturnsPanel)">↻ Yenile</button>
-      <button class="rt-btn" onclick="exportReturnsCsv()">⬇ CSV</button>
-      <button class="rt-btn" onclick="dismissOldReturns()">🧹 Eskileri Sil</button>
-      <div class="rt-meta" id="rt-meta"></div>
-    </div>
-    <div id="rt-banner"></div>
-    <div class="rt-cards" id="rt-cards"></div>
-    <div class="rt-chips" id="rt-mkt-chips"></div>
-    <div class="rt-toolbar">
-      <input id="rt-search" class="rt-search" type="text" placeholder="🔎 Seller / Buyer Order ID, ASIN, takip no, RMA..." autocomplete="off" autocorrect="off" autocapitalize="off" oninput="_rtSearch=this.value;renderReturnsList()">
-      <select class="rt-select" id="rt-sf-filter" onchange="_rtSf=this.value;renderReturnsList()">
-        <option value="all">SF süreci: Tümü</option>
-        <option value="waiting">Müşteri gönderimi bekleniyor</option>
-        <option value="transit">Müşteri kargoda</option>
-        <option value="atwh">Depoya ulaştı</option>
-        <option value="sent">Depodan Amazon'a çıktı</option>
-      </select>
-      <select class="rt-select" onchange="_rtAmz=this.value;renderReturnsList()">
-        <option value="all">.com iade süreci: Tümü</option>
-        <option value="INITIATED">📄 Etiket kullanılmadı</option>
-        <option value="IN_TRANSIT">🚚 İade kargoda</option>
-        <option value="RECEIVED">📥 Amazon teslim aldı</option>
-        <option value="REFUNDING">💳 Para iadesi işleniyor</option>
-        <option value="DELAYED">⚠️ Gecikmeli</option>
-        <option value="NOTRACK">❔ Takip bilgisi yok</option>
-      </select>
-      <select class="rt-select" onchange="_rtCos=this.value;renderReturnsList()">
-        <option value="all">Cosity (DE depo): Tümü</option>
-        <option value="DONE">✅ Kayıt yapıldı</option>
-        <option value="ERROR">❌ Hata / belirsiz</option>
-        <option value="PENDING">📦 Gönderilmeyi bekliyor</option>
-        <option value="WAIT_TRACKING">⏳ Takip no bekleniyor</option>
-        <option value="MISSING">🔎 Cosity'de kayıt yok</option>
-        <option value="NOLABEL">🏷️ Kayıtlı, etiket yüklenmedi</option>
-      </select>
-      <select class="rt-select" onchange="_rtDeppo=this.value;renderReturnsList()">
-        <option value="all">Deppo (UK depo): Tümü</option>
-        <option value="INSTOCK">📦 Deppo'da stokta</option>
-        <option value="TRANSIT">🚚 Yolda (kayıtlı, stok yok)</option>
-        <option value="OUTPEND">📤 Depodan gönderim bekliyor</option>
-        <option value="OUT">✈️ Depodan çıktı</option>
-      </select>
-      <select class="rt-select" onchange="_rtSort=this.value;renderReturnsList()">
-        <option value="priority">Sıralama: Öncelik</option>
-        <option value="new">En yeni</option>
-        <option value="old">En eski</option>
-        <option value="amount">Tutar (yüksek)</option>
-      </select>
-    </div>
-    <div class="rt-chips" id="rt-status-chips"></div>
-    <div class="rt-count" id="rt-count"></div>
-    <div id="rt-selbar"></div>
-    <div id="rt-list"></div>
+  <div class="rt-app nodet" id="rt-app">
+    <aside class="rt-sb" id="rt-sb"></aside>
+    <div class="rt-scrim" onclick="rtCloseOverlays()"></div>
+    <main class="rt-main2">
+      <div class="rt-top2">
+        <button class="rt-btn rt-menu-btn" onclick="document.getElementById('rt-app').classList.toggle('sbopen')" title="Menü">☰</button>
+        <div style="min-width:0"><div class="rt-crumb">İadeler / Görünüm</div><h1 id="rt-title">Tüm iadeler</h1></div>
+        <span class="sp"></span>
+        <span class="rt-crumb" id="rt-meta"></span>
+        <div class="rt-dd" id="rt-more-dd">
+          <button class="rt-btn" onclick="event.stopPropagation();this.parentNode.classList.toggle('open')">⋯</button>
+          <div class="rt-dd-menu" onclick="this.parentNode.classList.remove('open')">
+            <button onclick="if(confirm('Para iadesi alınmamış TÜM iadeler .com\'da yeniden kontrol edilsin mi?\n(Tur başına en fazla 40 sipariş — kalanı sonraki turda.)'))scanReturns(true,null)">⚡ Zorla kontrol (tüm .com)</button>
+            <button onclick="loadReturns().then(renderReturnsPanel)">↻ Veriyi yenile</button>
+            <button onclick="exportReturnsCsv()">⬇ CSV indir</button>
+            <button onclick="dismissOldReturns()">🧹 Eski iadeleri sil</button>
+            <button onclick="openAmzRemoteLogin()">📱 Telefondan Amazon girişi</button>
+            <button onclick="openAmzSessionImport()">🍪 Amazon oturumunu içe aktar</button>
+          </div>
+        </div>
+        <button class="rt-btn primary" onclick="scanReturns(false,this)">🔄 Tara</button>
+      </div>
+      <div class="rt-kpis" id="rt-cards"></div>
+      <div id="rt-banner"></div>
+      <div class="rt-bar">
+        <input id="rt-search" class="rt-search" type="text" placeholder="🔎 Seller / Buyer ID, ASIN, takip no, RMA…" autocomplete="off" autocorrect="off" autocapitalize="off" oninput="_rtSearch=this.value;renderReturnsList()">
+        <select class="rt-select" id="rt-f-com" onchange="rtSetFilter('_rtComRef',this.value)">
+          <option value="all">.com para: Tümü</option>
+          <option value="RECEIVED">✅ .com para alındı</option>
+          <option value="WAITING">⏳ .com para bekleniyor</option>
+          <option value="NOT_OPENED">⚠️ .com iadesi açılmamış</option>
+        </select>
+        <select class="rt-select" id="rt-f-seller" onchange="rtSetFilter('_rtSellerRef',this.value)">
+          <option value="all">Satıcı iadesi: Tümü</option>
+          <option value="DONE">✅ Satıcı iadesi yapıldı</option>
+          <option value="NONE">⏳ Satıcı iadesi yapılmadı</option>
+          <option value="UNKNOWN">❔ Bilinmiyor</option>
+        </select>
+        <select class="rt-select" id="rt-f-wh" onchange="rtSetWh(this.value)">
+          <option value="all">Depo: Tümü</option>
+          <optgroup label="Cosity (DE depo)">
+            <option value="cos:DONE">✅ Cosity kayıt yapıldı</option>
+            <option value="cos:ERROR">❌ Cosity hata / belirsiz</option>
+            <option value="cos:PENDING">📦 Cosity'ye gönderilecek</option>
+            <option value="cos:WAIT_TRACKING">⏳ Cosity takip no bekleniyor</option>
+            <option value="cos:MISSING">🔎 Cosity'de kayıt yok</option>
+            <option value="cos:NOLABEL">🏷️ Cosity etiket yüklenmedi</option>
+          </optgroup>
+          <optgroup label="Deppo (UK depo)">
+            <option value="dep:INSTOCK">📦 Deppo'da stokta</option>
+            <option value="dep:TRANSIT">🚚 Deppo yolda (stok yok)</option>
+            <option value="dep:OUTPEND">📤 Depodan gönderim bekliyor</option>
+            <option value="dep:OUT">✈️ Depodan çıktı</option>
+          </optgroup>
+        </select>
+        <select class="rt-select" id="rt-f-proc" onchange="rtSetProc(this.value)">
+          <option value="all">Süreç: Tümü</option>
+          <optgroup label="Müşteri / depo süreci">
+            <option value="sf:waiting">Müşteri gönderimi bekleniyor</option>
+            <option value="sf:transit">Müşteri kargoda</option>
+            <option value="sf:atwh">Depoya ulaştı</option>
+            <option value="sf:sent">Depodan Amazon'a çıktı</option>
+          </optgroup>
+          <optgroup label=".com iade süreci">
+            <option value="amz:INITIATED">📄 Etiket kullanılmadı</option>
+            <option value="amz:IN_TRANSIT">🚚 İade kargoda</option>
+            <option value="amz:RECEIVED">📥 Amazon teslim aldı</option>
+            <option value="amz:REFUNDING">💳 Para iadesi işleniyor</option>
+            <option value="amz:DELAYED">⚠️ Gecikmeli</option>
+            <option value="amz:NOTRACK">❔ Takip bilgisi yok</option>
+          </optgroup>
+        </select>
+        <span class="sp"></span>
+        <select class="rt-select" id="rt-f-sort" onchange="rtSetFilter('_rtSort',this.value)" style="border-style:solid">
+          <option value="priority">Sırala: Öncelik</option>
+          <option value="new">Sırala: En yeni</option>
+          <option value="old">Sırala: En eski</option>
+          <option value="amount">Sırala: Tutar</option>
+        </select>
+      </div>
+      <div class="rt-tags" id="rt-tags"></div>
+      <div class="rt-tabs" id="rt-tabs"></div>
+      <div class="rt-tbl" id="rt-tbl">
+        <div id="rt-selbar"></div>
+        <div id="rt-list"></div>
+      </div>
+      <div class="rt-foot2"><span id="rt-count"></span></div>
+    </main>
+    <aside class="rt-dp" id="rt-detail"></aside>
   </div>
 </div>
 
@@ -4356,6 +4480,14 @@ let _rtSort      = 'priority';
 let _rtAmz       = 'all';
 let _rtCos       = 'all';
 let _rtDeppo     = 'all';
+let _rtComRef    = 'all';   // .com para: RECEIVED / WAITING / NOT_OPENED
+let _rtSellerRef = 'all';   // satıcı iadesi: DONE / NONE / UNKNOWN
+let _rtTab       = 'all';   // DE / UK / OTHER
+let _rtOpen      = null;    // detayı açık iade (mktId:id)
+let _rtWarnOpen  = false;
+let _rtFiltersLoaded = false;
+window.addEventListener('resize', () => { if (_rtPanelOpen) renderReturnsDetail(); });
+document.addEventListener('click', () => document.getElementById('rt-more-dd')?.classList.remove('open'));
 
 // Cosityship (Almanya iade deposu) kaydı — BASELINE (sistem öncesi) kayıtlarda hiçbir şey gösterilmez
 const RT_COS = {
@@ -4915,6 +5047,7 @@ function toggleReturnsPanel() {
   backBtn.style.display = _rtPanelOpen ? 'flex'  : 'none';
   if (logoText) logoText.innerHTML = _rtPanelOpen ? '<span>İadeler</span>' : 'Seller<span>Flash</span>';
   if (_rtPanelOpen) {
+    if (!_rtFiltersLoaded) { _rtFiltersLoaded = true; rtLoadFilters(); }
     renderReturnsPanel();
     // Panel kapalıyken iade verisi yenilenmez; açılınca yalnızca değişenler (ilk açılışta hepsi) çekilir
     const p = !_rtLoadedOnce ? loadReturns() : _rtDirty.size ? loadReturns([..._rtDirty]) : null;
@@ -4922,83 +5055,217 @@ function toggleReturnsPanel() {
   }
 }
 
+// ─── İadeler: tam ekran SaaS düzeni (sol menü · tablo · sağ detay) ─────────────
+// Satıcı hesabından müşteriye para iadesi: Amazon iade raporundaki "refundedamount" (amzApi.refunded)
+function rtSellerRef(r) {
+  const z = r.amzApi;
+  if (!z) return 'UNKNOWN';
+  const n = parseFloat(String(z.refunded ?? '').replace(/[^0-9.\-]/g, ''));
+  return n > 0 ? 'DONE' : 'NONE';
+}
+function rtSellerAmt(r) { const n = parseFloat(String(r.amzApi?.refunded ?? '').replace(/[^0-9.\-]/g, '')); return n > 0 ? n : 0; }
+// .com'dan para iadesi alındı mı
+function rtComRef(r) {
+  const k = rtVerdict(r).key;
+  return (k === 'REFUNDED' || k === 'PARTIAL') ? 'RECEIVED' : k === 'RETURN_STARTED' ? 'WAITING' : k === 'NO_RETURN' ? 'NOT_OPENED' : 'OTHER';
+}
+function rtFlag(r) { const m = String(_rtStores[r.mktId] || '').trim().match(/\b([A-Z]{2})$/); return m ? m[1] : ''; }
+function rtTabKey(r) {
+  if (String(r.mktId) === RT_DEPPO_MKT) return 'UK';
+  if (r.cosity || rtFlag(r) === 'DE') return 'DE';
+  return 'OTHER';
+}
+function rtNeedsAttn(r) {
+  const c = rtCos(r), d = r.deppo?.status, a = r.amzReturn?.status, o = r.deppoOut?.status;
+  return rtVerdict(r).key === 'ERROR' || ['ERROR', 'UNKNOWN', 'MISSING'].includes(c) || rtCosNoLabel(r)
+    || ['ERROR', 'UNKNOWN', 'PRODUCT_OK'].includes(d) || ['NEEDS_ATTENTION', 'UNKNOWN', 'ERROR'].includes(a) || ['ERROR', 'UNKNOWN'].includes(o);
+}
+const RT_VIEWS = [
+  ['all',            'Tüm iadeler',               '#94a3b8', () => true],
+  ['NO_RETURN',      '.com iadesi açılmamış',     '#f43f5e', r => rtComRef(r) === 'NOT_OPENED'],
+  ['SELLER_NONE',    'Satıcı iadesi yapılmadı',   '#a78bfa', r => rtSellerRef(r) === 'NONE'],
+  ['RETURN_STARTED', '.com para bekleniyor',      '#fbbf24', r => rtComRef(r) === 'WAITING'],
+  ['REFUNDED',       '.com para alındı',          '#34d399', r => rtComRef(r) === 'RECEIVED'],
+  ['DEPPO_STOCK',    "Deppo'da stokta",           '#38bdf8', r => rtDeppoInv(r) === 'INSTOCK'],
+  ['ATTN',           'Dikkat gerekiyor',          '#fb923c', rtNeedsAttn],
+  ['UNCHECKED',      'Kontrol edilmedi',          '#64748b', r => ['UNCHECKED', 'ERROR'].includes(rtVerdict(r).key)],
+  ['CANCELLED',      '.com sipariş iptal',        '#475569', r => rtVerdict(r).key === 'CANCELLED'],
+  ['OPEN',           'Açık tutar',                '#7c3aed', r => ['NO_RETURN', 'RETURN_STARTED'].includes(rtVerdict(r).key)],
+  ['DISMISSED',      'Silinenler',                '#334155', () => true],
+];
+const rtView = k => RT_VIEWS.find(v => v[0] === k) || RT_VIEWS[0];
+
+// Filtre seçimleri tarayıcıda hatırlanır
+function rtSaveFilters() {
+  try { localStorage.setItem('rt_filters', JSON.stringify({ _rtStatus, _rtMkt, _rtComRef, _rtSellerRef, _rtCos, _rtDeppo, _rtSf, _rtAmz, _rtSort, _rtTab })); } catch (_) {}
+}
+function rtLoadFilters() {
+  try {
+    const f = JSON.parse(localStorage.getItem('rt_filters') || '{}');
+    if ('_rtStatus' in f) _rtStatus = f._rtStatus; if ('_rtMkt' in f) _rtMkt = f._rtMkt;
+    if ('_rtComRef' in f) _rtComRef = f._rtComRef; if ('_rtSellerRef' in f) _rtSellerRef = f._rtSellerRef;
+    if ('_rtCos' in f) _rtCos = f._rtCos; if ('_rtDeppo' in f) _rtDeppo = f._rtDeppo;
+    if ('_rtSf' in f) _rtSf = f._rtSf; if ('_rtAmz' in f) _rtAmz = f._rtAmz;
+    if ('_rtSort' in f) _rtSort = f._rtSort; if ('_rtTab' in f) _rtTab = f._rtTab;
+  } catch (_) {}
+}
+function rtSetFilter(name, val) {
+  if (name === '_rtComRef') _rtComRef = val; else if (name === '_rtSellerRef') _rtSellerRef = val;
+  else if (name === '_rtSort') _rtSort = val; else if (name === '_rtTab') _rtTab = val;
+  else if (name === '_rtMkt') _rtMkt = val || null; else if (name === '_rtStatus') _rtStatus = val;
+  rtSaveFilters(); renderReturnsPanel();
+}
+function rtSetWh(v) {
+  _rtCos = v.startsWith('cos:') ? v.slice(4) : 'all';
+  _rtDeppo = v.startsWith('dep:') ? v.slice(4) : 'all';
+  rtSaveFilters(); renderReturnsPanel();
+}
+function rtSetProc(v) {
+  _rtSf = v.startsWith('sf:') ? v.slice(3) : 'all';
+  _rtAmz = v.startsWith('amz:') ? v.slice(4) : 'all';
+  rtSaveFilters(); renderReturnsPanel();
+}
+function rtSetView(k) {
+  _rtStatus = k; _rtTab = 'all';
+  document.getElementById('rt-app')?.classList.remove('sbopen');
+  rtSaveFilters(); renderReturnsPanel();
+}
+function rtClearFilters() {
+  _rtComRef = _rtSellerRef = _rtCos = _rtDeppo = _rtSf = _rtAmz = 'all'; _rtMkt = null; _rtSearch = ''; _rtTab = 'all';
+  const s = document.getElementById('rt-search'); if (s) s.value = '';
+  rtSaveFilters(); renderReturnsPanel();
+}
+function rtCloseOverlays() {
+  const app = document.getElementById('rt-app'); if (!app) return;
+  if (app.classList.contains('sbopen')) { app.classList.remove('sbopen'); return; }
+  rtCloseDetail();
+}
+
+const _rtSt = (label, c, cb) => `<span class="rt-st" style="--c:${c};--cb:${cb}">${label}</span>`;
+function rtComBadge(r) {
+  const v = rtVerdict(r);
+  if (v.key === 'RETURN_STARTED') { const st = RT_AMZ_STAGE[rtAmzStageKey(r)]; if (st) return _rtSt(_rtEsc(st.label), st.c, st.cb); }
+  const short = { NO_RETURN: 'Açılmamış', ERROR: 'Kontrol hatası', UNCHECKED: 'Kontrol edilmedi', RETURN_STARTED: 'İade açık', PARTIAL: 'Kısmi iade', CANCELLED: 'Sipariş iptal', REFUNDED: 'Para iadesi yapıldı' };
+  return _rtSt(short[v.key] || _rtEsc(v.label), v.c, v.cb);
+}
+function rtSellerBadge(r) {
+  const s = rtSellerRef(r);
+  return s === 'DONE' ? _rtSt(`Yapıldı ${_rtMoney(rtSellerAmt(r))}`, '#047857', '#ecfdf5')
+    : s === 'NONE' ? _rtSt('Yapılmadı', '#b45309', '#fffbeb') : _rtSt('Bilinmiyor', '#64748b', '#f1f5f9');
+}
+function rtComMoneyBadge(r) {
+  const s = rtComRef(r), a = r.amazon || {};
+  return s === 'RECEIVED' ? _rtSt(`Alındı ${a.refundTotal != null ? _rtMoney(a.refundTotal) : ''}`, '#047857', '#ecfdf5')
+    : s === 'WAITING' ? _rtSt('Bekleniyor', '#b45309', '#fffbeb')
+    : s === 'NOT_OPENED' ? _rtSt('—', '#64748b', '#f1f5f9') : _rtSt('—', '#64748b', '#f1f5f9');
+}
+function rtWhBadge(r) {
+  const di = rtDeppoInv(r), c = rtCos(r);
+  if (di) {
+    const m = { INSTOCK: ['Deppo stokta', '#047857', '#ecfdf5'], TRANSIT: ['Deppo yolda', '#0369a1', '#f0f9ff'], OUTPEND: ['Depodan gönderim', '#b45309', '#fffbeb'], OUT: ['Depodan çıktı', '#475569', '#f1f5f9'] }[di];
+    if (m) return _rtSt(m[0], m[1], m[2]);
+  }
+  if (String(r.mktId) === RT_DEPPO_MKT && r.deppo?.status) { const m = RT_DEPPO[r.deppo.status] || RT_DEPPO.ERROR; return _rtSt(r.deppo.status === 'DONE' ? 'Deppo kayıtlı' : _rtEsc(m.label), m.c, m.cb); }
+  if (c) {
+    if (rtCosNoLabel(r)) return _rtSt('Cosity etiket yok', '#be123c', '#fff1f2');
+    const rs = rtCosRs(r.cosity);
+    return _rtSt(c === 'DONE' ? `Cosity ${_rtEsc(rs || 'kayıtlı')}` : _rtEsc(RT_COS[c].label), RT_COS[c].c, RT_COS[c].cb);
+  }
+  return _rtSt('—', '#64748b', '#f1f5f9');
+}
+
+function rtSidebarHtml(all) {
+  const scoped = _rtMkt ? all.filter(r => r.mktId === _rtMkt) : all;
+  const dismissedN = rtAllRecords(true).filter(r => !_rtMkt || r.mktId === _rtMkt).length;
+  const views = RT_VIEWS.filter(v => v[0] !== 'OPEN').map(([k, l, dot, fn]) => {
+    const n = k === 'DISMISSED' ? dismissedN : scoped.filter(fn).length;
+    if (!n && !['all', 'NO_RETURN', 'SELLER_NONE', 'RETURN_STARTED', 'REFUNDED'].includes(k) && _rtStatus !== k) return '';
+    return `<button class="rt-nav${_rtStatus === k ? ' on' : ''}" onclick="rtSetView('${k}')"><span class="d" style="background:${dot}"></span>${l}<span class="c">${n}</span></button>`;
+  }).join('');
+  const mkts = Object.keys(_rtData).sort((a, b) => all.filter(r => r.mktId === b).length - all.filter(r => r.mktId === a).length);
+  const stores = `<button class="rt-nav${!_rtMkt ? ' on' : ''}" onclick="rtSetFilter('_rtMkt','')">🌍 Tüm mağazalar<span class="c">${all.length}</span></button>` +
+    mkts.map(m => { const n = all.filter(r => r.mktId === m).length; const nm = _rtStores[m] || m;
+      return `<button class="rt-nav${_rtMkt === m ? ' on' : ''}" onclick="rtSetFilter('_rtMkt','${m}')" title="${_rtEsc(nm)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_rtEsc(nm)}</span><span class="c">${n}</span></button>`; }).join('');
+  const metas = Object.values(_rtData).map(d => (d && d._meta) || {});
+  const login = metas.some(m => m.loginRequired);
+  const lastScan = Math.max(0, ...metas.map(m => m.lastScanAt || 0));
+  return `<div class="rt-brand"><div class="rt-logo">S</div>SellerFlash</div>
+    <button class="rt-nav" onclick="toggleReturnsPanel()">← Panele dön</button>
+    <div class="rt-grp">Görünümler</div>${views}
+    <div class="rt-grp">Mağazalar</div>${stores}
+    <div class="rt-sbfoot">
+      <div>${login ? '<span class="rt-bad">●</span> Amazon oturumu düşmüş · <a href="#" onclick="openAmzRemoteLogin();return false">giriş yap</a>' : '<span class="rt-ok">●</span> Amazon oturumu açık'}</div>
+      <div>Son tarama: ${lastScan ? _rtAgo(lastScan) : '—'}</div>
+    </div>`;
+}
+
 function renderReturnsPanel() {
   const all  = rtAllRecords();
   const scoped = _rtMkt ? all.filter(r => r.mktId === _rtMkt) : all;
+  document.getElementById('rt-sb').innerHTML = rtSidebarHtml(all);
 
-  // Üst bilgi: son tarama zamanları + login uyarısı
   const metas = Object.entries(_rtData).map(([m, d]) => ({ mktId: m, ...(d && d._meta) }));
   const lastScan = Math.max(0, ...metas.map(m => m.lastScanAt || 0));
-  document.getElementById('rt-meta').innerHTML = lastScan
-    ? `Son tarama: <b>${_rtAgo(lastScan)}</b> · ${_rtDate(lastScan, true)}`
-    : 'Henüz tarama yapılmadı — “İadeleri Tara” ile başlat.';
-  document.getElementById('rt-meta').innerHTML += ` · <a href="#" onclick="openAmzRemoteLogin();return false">📱 Telefondan Amazon girişi</a> · <a href="#" onclick="openAmzSessionImport();return false">🍪 Amazon oturumu içe aktar</a>`;
+  document.getElementById('rt-meta').innerHTML = lastScan ? `Son tarama ${_rtAgo(lastScan)}` : '';
+  const view = rtView(_rtStatus);
+  document.getElementById('rt-title').textContent = view[1] + (_rtMkt ? ` · ${_rtStores[_rtMkt] || _rtMkt}` : '');
+
+  // Uyarılar: Amazon login her zaman açık; diğerleri tek satırda toplanır
   const warns = [];
-  if (metas.some(m => m.loginRequired)) warns.push('🔐 Sunucuda Amazon oturumu düşmüş — .com kontrolü yapılamıyor. <button class="rt-btn sm primary" onclick="openAmzRemoteLogin()">📱 Telefondan giriş yap</button> <button class="rt-btn sm" onclick="openAmzSessionImport()">🍪 Oturumu içe aktar</button>');
   for (const m of metas) if (m.sfError && (m.sfErrorAt || 0) > (m.sfSyncedAt || 0)) warns.push(`⚠️ ${_rtEsc(_rtStores[m.mktId] || m.mktId)}: SF iade listesi alınamadı (${_rtEsc(m.sfError)})`);
   const cosBad = all.filter(r => ['ERROR', 'UNKNOWN'].includes(rtCos(r))).length;
   const cosMissing = all.filter(r => rtCos(r) === 'MISSING').length, cosNoLabel = all.filter(rtCosNoLabel).length;
-  if (cosMissing) warns.push(`🔎 ${cosMissing} Almanya iadesinin Cosity'de kaydı yok — Cosity filtresinden “🔎 Cosity'de kayıt yok” ile görüntüle.`);
-  if (cosNoLabel) warns.push(`🏷️ ${cosNoLabel} Almanya iadesi Cosity'de kayıtlı ama iade etiketi yüklenmemiş — filtreden “🏷️ Kayıtlı, etiket yüklenmedi”.`);
-  if (cosBad) warns.push(`❌ ${cosBad} Almanya iadesi Cosity'ye kaydedilemedi — Cosity filtresinden “❌ Hata / belirsiz” seçerek görüntüle.`);
-  document.getElementById('rt-banner').innerHTML = warns.map(w => `<div class="rt-banner">${w}</div>`).join('');
+  if (cosMissing) warns.push(`🔎 ${cosMissing} Almanya iadesinin Cosity'de kaydı yok`);
+  if (cosNoLabel) warns.push(`🏷️ ${cosNoLabel} Almanya iadesi Cosity'de kayıtlı ama etiket yüklenmemiş`);
+  if (cosBad) warns.push(`❌ ${cosBad} Almanya iadesi Cosity'ye kaydedilemedi`);
+  let bannerHtml = '';
+  if (metas.some(m => m.loginRequired)) bannerHtml += `<div class="rt-warn red">🔐 Sunucuda Amazon oturumu düşmüş — .com kontrolü yapılamıyor<span class="sp"></span><button class="rt-btn sm primary" onclick="openAmzRemoteLogin()">📱 Telefondan giriş yap</button><button class="rt-btn sm" onclick="openAmzSessionImport()">🍪 İçe aktar</button></div>`;
+  if (warns.length) bannerHtml += `<div class="rt-warn">⚠️ ${warns.length} uyarı: ${warns[0].replace(/^\S+\s/, '')}${warns.length > 1 ? ' …' : ''}<span class="sp"></span><u onclick="_rtWarnOpen=!_rtWarnOpen;renderReturnsPanel()">${_rtWarnOpen ? 'Gizle' : 'Göster'}</u></div>`
+    + (_rtWarnOpen ? `<div class="rt-warn-list">${warns.map(w => `<div>${w}</div>`).join('')}<div style="opacity:.75">Görmek için “Depo” filtresinden ilgili Cosity seçeneğini ya da soldan “Dikkat gerekiyor”u seç.</div></div>` : '');
+  document.getElementById('rt-banner').innerHTML = bannerHtml;
 
-  // Özet kartları
-  const by = k => scoped.filter(r => rtVerdict(r).key === k);
+  // KPI şeridi
   const sum = (arr, f) => arr.reduce((s, r) => s + (Number(f(r)) || 0), 0);
-  const noRet = by('NO_RETURN'), started = by('RETURN_STARTED'), refunded = [...by('REFUNDED'), ...by('PARTIAL')];
-  const unchecked = [...by('UNCHECKED'), ...by('ERROR')];
-  const pendingAmt = sum([...noRet, ...started], r => r.amazon?.grandTotal);
-  const unpaid = scoped.filter(r => !r.isPaid);
+  const noRet = scoped.filter(r => rtComRef(r) === 'NOT_OPENED'), waiting = scoped.filter(r => rtComRef(r) === 'WAITING'), recv = scoped.filter(r => rtComRef(r) === 'RECEIVED');
+  const unchecked = scoped.filter(r => ['UNCHECKED', 'ERROR'].includes(rtVerdict(r).key)).length;
   const overdue = noRet.filter(r => (rtAgeDays(r) ?? 0) >= RT_ALERT_DAYS).length;
-  const card = (label, val, sub, c, filter) => `
-    <div class="rt-card${_rtStatus === filter ? ' active' : ''}" style="--c:${c}" onclick="_rtStatus='${filter}';renderReturnsPanel()">
-      <div class="rt-card-label">${label}</div>
-      <div class="rt-card-val">${val}</div>
-      <div class="rt-card-sub">${sub}</div>
-    </div>`;
+  const selNone = scoped.filter(r => rtSellerRef(r) === 'NONE').length, selDone = scoped.filter(r => rtSellerRef(r) === 'DONE').length, selUnk = scoped.length - selNone - selDone;
+  const kpi = (k, label, val, sub, c) => `<button class="rt-kpi${_rtStatus === k ? ' on' : ''}" style="--c:${c}" onclick="rtSetView('${k}')"><div class="l">${label}</div><div class="v">${val}</div><div class="s">${sub}</div></button>`;
   document.getElementById('rt-cards').innerHTML =
-    card('Toplam İade', scoped.length, `${unchecked.length} kontrol bekliyor`, '#0f172a', 'all') +
-    card('⚠️ .com İade Açılmamış', noRet.length, overdue ? `${overdue} tanesi ${RT_ALERT_DAYS}+ gündür` : 'gecikme yok', '#e11d48', 'NO_RETURN') +
-    card('⏳ Para Bekleniyor', started.length, `${_rtMoney(sum(started, r => r.amazon?.grandTotal))} bekleyen`, '#d97706', 'RETURN_STARTED') +
-    card('✅ Para Alındı', refunded.length, `${_rtMoney(sum(refunded, r => r.amazon?.refundTotal))} iade`, '#059669', 'REFUNDED') +
-    card('💵 Açık Tutar', _rtMoney(pendingAmt), 'alınmamış .com ödemesi', '#7c3aed', 'OPEN') +
-    card('📦 SF İade Ücreti', _rtMoney(sum(scoped, r => r.totalCharge)), `${_rtMoney(sum(unpaid, r => r.totalCharge))} ödenmemiş`, '#0284c7', 'UNPAID');
+    kpi('all', 'Toplam iade', scoped.length, `${unchecked} kontrol bekliyor`, 'var(--text)') +
+    kpi('NO_RETURN', '.com iadesi açılmamış', noRet.length, overdue ? `${overdue} tanesi ${RT_ALERT_DAYS}+ gündür` : 'gecikme yok', '#e11d48') +
+    kpi('RETURN_STARTED', '.com para bekleniyor', _rtMoney(sum(waiting, r => r.amazon?.grandTotal)), `${waiting.length} iade`, 'var(--text)') +
+    kpi('REFUNDED', '.com para alındı', _rtMoney(sum(recv, r => r.amazon?.refundTotal)), `${recv.length} iade`, '#059669') +
+    kpi('SELLER_NONE', 'Satıcı iadesi yapılmadı', selNone, `${selDone} yapıldı · ${selUnk} bilinmiyor`, '#6d28d9');
 
-  // Mağaza çipleri
-  const mkts = Object.keys(_rtData);
-  const cnt = m => all.filter(r => r.mktId === m).length;
-  document.getElementById('rt-mkt-chips').innerHTML =
-    `<button class="rt-chip${!_rtMkt ? ' active' : ''}" onclick="_rtMkt=null;renderReturnsPanel()">🌍 Tüm Mağazalar<span class="n">${all.length}</span></button>` +
-    mkts.map(m => `<button class="rt-chip${_rtMkt === m ? ' active' : ''}" onclick="_rtMkt='${m}';renderReturnsPanel()">${_rtEsc(_rtStores[m] || m)}<span class="n">${cnt(m)}</span></button>`).join('');
+  // Filtre menüleri (seçili değerleri yansıt)
+  const setSel = (id, v) => { const el = document.getElementById(id); if (el) { el.value = v; if (el.selectedIndex < 0) el.value = 'all'; el.classList.toggle('on', el.value !== 'all' && id !== 'rt-f-sort'); } };
+  setSel('rt-f-com', _rtComRef); setSel('rt-f-seller', _rtSellerRef);
+  setSel('rt-f-wh', _rtCos !== 'all' ? `cos:${_rtCos}` : _rtDeppo !== 'all' ? `dep:${_rtDeppo}` : 'all');
+  setSel('rt-f-proc', _rtSf !== 'all' ? `sf:${_rtSf}` : _rtAmz !== 'all' ? `amz:${_rtAmz}` : 'all');
+  setSel('rt-f-sort', _rtSort);
+  const srch = document.getElementById('rt-search'); if (srch && srch.value !== _rtSearch) srch.value = _rtSearch;
 
-  // Durum çipleri
-  const st = [
-    ['all', 'Tümü', scoped.length],
-    ['NO_RETURN', '⚠️ Açılmamış', noRet.length],
-    ['RETURN_STARTED', '⏳ Para Bekleniyor', started.length],
-    ['REFUNDED', '✅ Para Alındı', refunded.length],
-    ['PARTIAL', '🟠 Kısmi', by('PARTIAL').length],
-    ['UNCHECKED', '❔ Kontrol Edilmedi', by('UNCHECKED').length],
-    ['ERROR', '❌ Hata', by('ERROR').length],
-    ['CANCELLED', '🚫 İptal', by('CANCELLED').length],
-    ['DISMISSED', '🗑 Silinenler', rtAllRecords(true).filter(r => !_rtMkt || r.mktId === _rtMkt).length],
-  ];
-  document.getElementById('rt-status-chips').innerHTML = st
-    .filter(([k, , n]) => k === 'all' || n > 0 || _rtStatus === k)
-    .map(([k, l, n]) => `<button class="rt-chip${_rtStatus === k ? ' active' : ''}" onclick="_rtStatus='${k}';renderReturnsPanel()">${l}<span class="n">${n}</span></button>`).join('');
+  // Aktif filtre etiketleri
+  const optText = id => { const el = document.getElementById(id); return el && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : ''; };
+  const tags = [];
+  if (_rtMkt) tags.push([`Mağaza: ${_rtStores[_rtMkt] || _rtMkt}`, `rtSetFilter('_rtMkt','')`]);
+  if (_rtComRef !== 'all') tags.push([optText('rt-f-com'), `rtSetFilter('_rtComRef','all')`]);
+  if (_rtSellerRef !== 'all') tags.push([optText('rt-f-seller'), `rtSetFilter('_rtSellerRef','all')`]);
+  if (_rtCos !== 'all' || _rtDeppo !== 'all') tags.push([optText('rt-f-wh'), `rtSetWh('all')`]);
+  if (_rtSf !== 'all' || _rtAmz !== 'all') tags.push([optText('rt-f-proc'), `rtSetProc('all')`]);
+  document.getElementById('rt-tags').innerHTML = tags.length
+    ? tags.map(([t, fn]) => `<span class="rt-tag" onclick="${fn}">${_rtEsc(t)} ✕</span>`).join('') + ` <u onclick="rtClearFilters()">Temizle</u>` : '';
 
   renderReturnsList();
 }
 
-function rtFiltered() {
+function rtFiltered(ignoreTab = false) {
   let list = rtAllRecords(_rtStatus === 'DISMISSED');
   if (_rtMkt) list = list.filter(r => r.mktId === _rtMkt);
-  if (_rtStatus === 'DISMISSED') { /* silinenler görünümü */ }
-  else if (_rtStatus === 'OPEN') list = list.filter(r => ['NO_RETURN', 'RETURN_STARTED'].includes(rtVerdict(r).key));
-  else if (_rtStatus === 'UNPAID') list = list.filter(r => !r.isPaid);
-  else if (_rtStatus === 'REFUNDED') list = list.filter(r => ['REFUNDED', 'PARTIAL'].includes(rtVerdict(r).key));
-  else if (_rtStatus !== 'all') list = list.filter(r => rtVerdict(r).key === _rtStatus);
+  if (_rtStatus !== 'DISMISSED' && _rtStatus !== 'all') list = list.filter(rtView(_rtStatus)[3]);
+  if (_rtComRef !== 'all') list = list.filter(r => rtComRef(r) === _rtComRef);
+  if (_rtSellerRef !== 'all') list = list.filter(r => rtSellerRef(r) === _rtSellerRef);
   if (_rtSf !== 'all') list = list.filter(r => rtSfStage(r).key === _rtSf);
   if (_rtAmz === 'DELAYED') list = list.filter(rtIsDelayed);
   else if (_rtAmz === 'NOTRACK') list = list.filter(r => rtVerdict(r).key === 'RETURN_STARTED' && !rtTracking(r));
@@ -5009,8 +5276,9 @@ function rtFiltered() {
   else if (_rtCos !== 'all') list = list.filter(r => rtCos(r) === _rtCos);
   if (_rtDeppo !== 'all') list = list.filter(r => rtDeppoInv(r) === _rtDeppo);
   const q = _rtSearch.trim().toLowerCase();
-  if (q) list = list.filter(r => [r.sid, r.buyerOrderId, r.asin, r.trackingNumber, r.rmaNumber, r.amazon?.rmaId, r.carrier, _rtStores[r.mktId], rtCosRs(r.cosity)]
+  if (q) list = list.filter(r => [r.sid, r.buyerOrderId, r.asin, r.trackingNumber, r.rmaNumber, r.amazon?.rmaId, r.amzApi?.rma, r.amzApi?.trackingId, r.carrier, _rtStores[r.mktId], rtCosRs(r.cosity), r.deppo?.inv?.barcode]
     .some(v => v && String(v).toLowerCase().includes(q)));
+  if (!ignoreTab && _rtTab !== 'all') list = list.filter(r => rtTabKey(r) === _rtTab);
   const created = r => _rtTs(r.createDate);
   if (_rtSort === 'new') list.sort((a, b) => created(b) - created(a));
   else if (_rtSort === 'old') list.sort((a, b) => created(a) - created(b));
@@ -5019,60 +5287,118 @@ function rtFiltered() {
   return list;
 }
 
-// Liste parça parça çizilir: önce RT_PAGE kart, kaydırdıkça (veya butonla) devamı.
-// Filtre/arama/sıralama değişince baştan başlar; veri yenilenince gösterilen sayı korunur.
-const RT_PAGE = 50;
+// Liste parça parça çizilir: önce RT_PAGE satır, kaydırdıkça (veya tıklayınca) devamı.
+const RT_PAGE = 60;
 let _rtLimit = RT_PAGE, _rtFilterSig = '', _rtObserver = null;
 function rtShowMore() { _rtLimit += RT_PAGE; renderReturnsList(true); }
 function renderReturnsList(keep = false) {
-  const list = rtFiltered();
-  const sig = [_rtStatus, _rtMkt, _rtSearch, _rtSf, _rtAmz, _rtCos, _rtDeppo, _rtSort].join('|');
+  const base = rtFiltered(true);
+  // Ülke sekmeleri (sekme dışındaki filtrelere göre sayılar)
+  const tabN = k => k === 'all' ? base.length : base.filter(r => rtTabKey(r) === k).length;
+  const tabs = [['all', 'Tümü'], ['DE', 'Almanya · Cosity'], ['UK', 'İngiltere · Deppo'], ['OTHER', 'Diğer']];
+  document.getElementById('rt-tabs').innerHTML = tabs.filter(([k]) => k === 'all' || tabN(k) || _rtTab === k)
+    .map(([k, l]) => `<button class="rt-tab${_rtTab === k ? ' on' : ''}" onclick="rtSetFilter('_rtTab','${k}')">${l}<span>${tabN(k)}</span></button>`).join('');
+  const list = _rtTab === 'all' ? base : base.filter(r => rtTabKey(r) === _rtTab);
+
+  const sig = [_rtStatus, _rtMkt, _rtSearch, _rtSf, _rtAmz, _rtCos, _rtDeppo, _rtSort, _rtComRef, _rtSellerRef, _rtTab].join('|');
   if (sig !== _rtFilterSig && !keep) _rtLimit = RT_PAGE;
   _rtFilterSig = sig;
   const total = rtAllRecords(_rtStatus === 'DISMISSED').length;
-  document.getElementById('rt-count').textContent = total ? `${list.length} / ${total} ${_rtStatus === 'DISMISSED' ? 'silinmiş ' : ''}iade gösteriliyor` : '';
-  // Görünmeyenleri seçimden düşür
+  const shownN = Math.min(list.length, _rtLimit);
+  document.getElementById('rt-count').textContent = total ? `${list.length} iade${list.length !== total ? ` (toplam ${total}${_rtStatus === 'DISMISSED' ? ' silinmiş' : ''})` : ''}${shownN < list.length ? ` · ilk ${shownN} gösteriliyor` : ''}` : '';
   const visible = new Set(list.map(rtSelKey));
   for (const k of [..._rtSel]) if (!visible.has(k)) _rtSel.delete(k);
   renderReturnsSelBar(list);
   const el = document.getElementById('rt-list');
   if (!list.length) {
-    el.innerHTML = `<div class="rt-empty">${total ? 'Bu filtreye uygun iade yok.' : '📭 Henüz iade verisi yok.<br><span style="font-size:12px">Sunucu her saat SF iadelerini çeker — hemen başlatmak için “İadeleri Tara”.</span>'}</div>`;
+    el.innerHTML = `<div class="rt-empty">${total ? 'Bu filtreye uygun iade yok.' : '📭 Henüz iade verisi yok.<br><span style="font-size:12px">Sunucu her saat iadeleri çeker — hemen başlatmak için “Tara”.</span>'}</div>`;
+    renderReturnsDetail();
     return;
   }
   const shown = list.slice(0, _rtLimit);
   const rest = list.length - shown.length;
-  el.innerHTML = shown.map(rtItemHtml).join('') + (rest > 0
-    ? `<div id="rt-more" class="rt-empty" style="padding:14px;cursor:pointer" onclick="rtShowMore()">⬇ Daha fazla göster (${rest} iade daha)</div>` : '');
+  const allSel = list.length && list.every(r => _rtSel.has(rtSelKey(r)));
+  el.innerHTML = `<table class="rt-t"><thead><tr>
+      <th><input type="checkbox" class="rt-cb" title="Görünenlerin tümünü seç" ${allSel ? 'checked' : ''} onchange="rtSelectAllVisible(this.checked)"></th>
+      <th>Sipariş</th><th>.com iade</th><th>Satıcı iadesi</th><th>.com para</th><th>Depo</th><th style="text-align:right">Tutar</th><th style="text-align:right">Yaş</th>
+    </tr></thead><tbody>${shown.map(rtRowHtml).join('')}</tbody></table>`
+    + (rest > 0 ? `<div id="rt-more" class="rt-more" onclick="rtShowMore()">⬇ ${rest} iade daha</div>` : '');
   if (_rtObserver) { _rtObserver.disconnect(); _rtObserver = null; }
   const more = document.getElementById('rt-more');
   if (more && 'IntersectionObserver' in window) {
     _rtObserver = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) rtShowMore(); },
-      { root: document.getElementById('returns-view'), rootMargin: '600px' });
+      { root: document.getElementById('rt-tbl'), rootMargin: '600px' });
     _rtObserver.observe(more);
   }
+  // Geniş ekranda detay paneli boş kalmasın: ilk iade seçili gelir
+  if (!_rtOpen && window.innerWidth > 1100) _rtOpen = rtSelKey(shown[0]);
+  renderReturnsDetail();
 }
 
-function rtItemHtml(r) {
+function rtRowHtml(r) {
+  const age = rtAgeDays(r);
+  const late = rtComRef(r) === 'NOT_OPENED' && age !== null && age >= RT_ALERT_DAYS;
+  const lu = rtLabelUnusedDays(r);
+  const k = rtSelKey(r);
+  const idq = `'${r.mktId}','${_rtEsc(String(r.id))}'`;
+  const flag = rtFlag(r);
+  const amt = r.amazon?.grandTotal;
+  const sts = [rtComBadge(r), rtSellerBadge(r), rtComMoneyBadge(r), rtWhBadge(r)];
+  return `<tr class="rt-row${_rtOpen === k ? ' open' : ''}${r.dismissed ? ' dismissed' : ''}" id="rt-row-${r.mktId}-${_rtEsc(String(r.id))}" onclick="rtOpenRow(${idq})">
+    <td onclick="event.stopPropagation()"><input type="checkbox" class="rt-cb" ${_rtSel.has(k) ? 'checked' : ''} onchange="rtToggleSel(${idq},this.checked)"></td>
+    <td class="c-prod"><div class="rt-prod">${r.imageUrl ? `<img class="rt-im" src="${_rtEsc(r.imageUrl)}" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="rt-im"></div>'}
+      <div style="min-width:0"><div class="rt-oid">${_rtEsc(r.sid)}</div>
+      <div class="rt-sub2">${flag ? `<span class="rt-flag">${flag}</span>` : ''}${_rtEsc(r.asin || '')}${r.carrier ? ` · ${_rtEsc(r.carrier)}` : ''}${r.buyerOrderId ? '' : ' · <span style="color:#e11d48">buyer yok</span>'}</div></div></div></td>
+    <td class="c-st">${sts[0]}</td><td class="c-st">${sts[1]}</td><td class="c-st">${sts[2]}</td><td class="c-st">${sts[3]}</td>
+    <td class="c-sts">${sts.map((h, i) => />—<\/span>$/.test(h) ? '' : h.replace('">', `"><small style="opacity:.65;font-weight:700">${['.com', 'Satıcı', '.com para', 'Depo'][i]}</small>`)).join('')}</td>
+    <td class="rt-mon c-mon">${amt != null ? _rtMoney(amt) : '—'}</td>
+    <td class="rt-agec c-age${late || (lu !== null && lu >= RT_LABEL_UNUSED_DAYS) ? ' bad' : ''}" title="${lu !== null && lu >= RT_LABEL_UNUSED_DAYS ? `${lu} gündür .com etiketi kullanılmadı` : ''}">${age === null ? '' : age === 0 ? 'bugün' : `${age} gün`}</td>
+  </tr>`;
+}
+
+function rtOpenRow(mktId, id) {
+  _rtOpen = `${mktId}:${id}`;
+  document.querySelectorAll('#rt-list .rt-row.open').forEach(e => e.classList.remove('open'));
+  document.getElementById(`rt-row-${mktId}-${id}`)?.classList.add('open');
+  renderReturnsDetail();
+  const dp = document.getElementById('rt-detail'); if (dp) dp.scrollTop = 0;
+}
+function rtCloseDetail() {
+  _rtOpen = window.innerWidth > 1100 ? _rtOpen : null;
+  if (window.innerWidth > 1100) return;   // geniş ekranda panel hep açık
+  document.querySelectorAll('#rt-list .rt-row.open').forEach(e => e.classList.remove('open'));
+  document.getElementById('rt-app')?.classList.add('nodet');
+}
+function renderReturnsDetail() {
+  const app = document.getElementById('rt-app'), dp = document.getElementById('rt-detail');
+  if (!app || !dp) return;
+  const all = rtAllRecords(_rtStatus === 'DISMISSED');
+  const r = _rtOpen ? all.find(x => rtSelKey(x) === _rtOpen) : null;
+  if (!r) {
+    dp.innerHTML = `<div class="rt-dp-empty">Detayını görmek için listeden bir iade seç.</div>`;
+    app.classList.toggle('nodet', window.innerWidth <= 1100 || !all.length);
+    return;
+  }
+  dp.innerHTML = rtDetailHtml(r);
+  app.classList.remove('nodet');
+}
+
+function rtDetailHtml(r) {
   const v   = rtVerdict(r);
   const a   = r.amazon || {};
+  const z   = r.amzApi;
   const sf  = rtSfStage(r);
-  const age = rtAgeDays(r);
-  const late = v.key === 'NO_RETURN' && age !== null && age >= RT_ALERT_DAYS;
   const store = _rtStores[r.mktId] || r.mktId;
   const amzUrl = r.buyerOrderId ? `https://www.amazon.com/gp/your-account/order-details/?orderID=${encodeURIComponent(r.buyerOrderId)}` : null;
   const trk = rtTrackUrl(r);
-  const k = `${r.mktId}-${r.id}`;
+  const idq = `'${r.mktId}','${_rtEsc(String(r.id))}'`;
+  const flag = rtFlag(r);
 
-  const amzTitle = v.key === 'NO_RETURN'
-    ? 'Bu .com siparişinde iade talebi bulunamadı'
+  const amzTitle = v.key === 'NO_RETURN' ? 'Bu .com siparişinde iade talebi bulunamadı'
     : v.key === 'UNCHECKED' ? 'Sunucu henüz .com sayfasını kontrol etmedi'
-    : v.key === 'ERROR' ? (a.error || 'Kontrol hatası')
-    : (a.statusTitle || v.label);
-  const amzMsg = v.key === 'NO_RETURN' ? '.com\'dan iade talebi açılmalı — ürün depodan Amazon\'a dönecek.'
-    : (a.statusMessage || '');
-  const money = (a.grandTotal != null || a.refundTotal != null)
-    ? `<div class="rt-money">${a.refundTotal != null ? `İade <b style="color:#059669">${_rtMoney(a.refundTotal)}</b>` : `Tutar <b>${_rtMoney(a.grandTotal)}</b>`}${a.refundTotal != null && a.grandTotal != null ? `<div>/ ${_rtMoney(a.grandTotal)} sipariş</div>` : ''}</div>` : '<div></div>';
+    : v.key === 'ERROR' ? (a.error || 'Kontrol hatası') : (a.statusTitle || v.label);
+  const amzMsg = v.key === 'NO_RETURN' ? '.com\'dan iade talebi açılmalı — ürün depodan Amazon\'a dönecek.' : (a.statusMessage || '');
+  const sel = rtSellerRef(r), com = rtComRef(r);
 
   const steps = [
     [r.source === 'amazon' ? 'İade açıldı' : 'SF iade açıldı', r.createDate, true],
@@ -5080,83 +5406,60 @@ function rtItemHtml(r) {
     ['Depoya ulaştı', r.warehouseDeliveryDate, !!r.warehouseDeliveryDate],
     ['Amazon\'a çıktı', r.warehouseSentDate, !!r.warehouseSentDate],
     ['.com iade açık', r.returnStartedAt, !!r.returnStartedAt || ['RETURN_STARTED', 'REFUNDED', 'PARTIAL'].includes(v.key)],
-    ['Para iadesi', r.refundedAt, ['REFUNDED', 'PARTIAL'].includes(v.key)],
+    ['.com para iadesi', r.refundedAt, ['REFUNDED', 'PARTIAL'].includes(v.key)],
   ];
-  const tl = steps.map(([l, d, done], i) => {
+  const vtl = steps.map(([l, d, done], i) => {
     const warn = !done && i === 4 && v.key === 'NO_RETURN';
-    return `<div class="rt-step${done ? ' done' : ''}${warn ? ' warn' : ''}" style="--sc:${i >= 4 ? '#059669' : '#0284c7'}">
-      <div class="rt-step-l">${l}</div><div class="rt-step-d">${done && d ? _rtDate(d) : (warn ? '<span style="color:#e11d48">yok</span>' : '·')}</div></div>`;
+    return `<div class="rt-ev${done ? ' ok' : warn ? ' warn' : ' todo'}"><span class="p"></span><div class="t">${l}</div>${done && d ? `<div class="w">${_rtDate(d)}</div>` : warn ? '<div class="w" style="color:#e11d48">.com iadesi açılmamış</div>' : ''}</div>`;
   }).join('');
+  const zt = z?.trackingId ? rtTrackUrl({ carrier: z.carrier, trackingNumber: z.trackingId }) : null;
+  const lu = rtLabelUnusedDays(r);
 
   return `
-  <div class="rt-item${_rtSel.has(rtSelKey(r)) ? ' sel' : ''}${r.dismissed ? ' dismissed' : ''}" id="rt-item-${k}" style="--c:${v.c}">
-    <div class="rt-top">
-      <input type="checkbox" class="rt-cb" title="Seç" ${_rtSel.has(rtSelKey(r)) ? 'checked' : ''} onchange="rtToggleSel('${r.mktId}','${_rtEsc(String(r.id))}',this.checked)">
-      ${r.imageUrl ? `<img class="rt-img" src="${_rtEsc(r.imageUrl)}" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="rt-img"></div>'}
-      <div class="rt-main">
-        <div class="rt-ids">
-          <span class="rt-id" title="Kopyala" onclick="rtCopy('${_rtEsc(r.sid)}')"><small>Seller</small>${_rtEsc(r.sid)}</span>
-          ${r.buyerOrderId ? `<span class="rt-id buyer" title="Kopyala" onclick="rtCopy('${_rtEsc(r.buyerOrderId)}')"><small>Buyer</small>${_rtEsc(r.buyerOrderId)}</span>` : `<span class="rt-id" style="color:var(--text3)"><small>Buyer</small>—</span>`}
-        </div>
-        <div class="rt-sub">
-          <span>🛒 <b>${_rtEsc(store)}</b></span>
-          ${r.asin ? `<span>ASIN <b>${_rtEsc(r.asin)}</b>${(r.products || []).length > 1 ? ` +${r.products.length - 1}` : ''}</span>` : ''}
-          ${r.returnRouteText ? `<span>🔁 ${_rtEsc(r.returnRouteText)}</span>` : ''}
-        </div>
-        <div class="rt-sub">
-          ${r.carrier || r.trackingNumber ? `<span>🚚 <b>${_rtEsc(r.carrier || '?')}</b> ${r.trackingNumber ? (trk ? `<a href="${_rtEsc(trk)}" target="_blank" rel="noopener" style="color:var(--seller-blue);font-family:var(--mono)">${_rtEsc(r.trackingNumber)}</a>` : _rtEsc(r.trackingNumber)) : ''}</span>` : '<span>🚚 Etiket henüz yok</span>'}
-          ${r.rmaNumber && r.source !== 'amazon' ? `<span>SF RMA <b style="font-family:var(--mono)">${_rtEsc(r.rmaNumber)}</b></span>` : ''}
-          ${r.source === 'amazon' ? '<span style="color:var(--text3)">Kaynak: Amazon API</span>'
-            : `<span>SF ücret <b>${_rtMoney(r.totalCharge)}</b> ${r.isPaid ? '<span style="color:#059669;font-weight:700">· ödendi</span>' : '<span style="color:#d97706;font-weight:700">· ödenmedi</span>'}</span>`}
-        </div>
-        ${(() => { const z = r.amzApi; if (!z) return '';
-          const zt = z.trackingId ? rtTrackUrl({ carrier: z.carrier, trackingNumber: z.trackingId }) : null;
-          return `<div class="rt-sub" title="Amazon SP-API iade raporu">
-            <span>📦 <b>Amazon</b>${z.rma ? ` RMA <b style="font-family:var(--mono)">${_rtEsc(z.rma)}</b>` : ''}</span>
-            ${z.status ? `<span>${_rtEsc(z.status)}</span>` : ''}
-            ${z.reason ? `<span>Neden: ${_rtEsc(z.reason)}</span>` : ''}
-            ${z.trackingId ? `<span>İade kargosu ${_rtEsc(z.carrier || '')} ${zt ? `<a href="${_rtEsc(zt)}" target="_blank" rel="noopener" style="color:var(--seller-blue);font-family:var(--mono)">${_rtEsc(z.trackingId)}</a>` : _rtEsc(z.trackingId)}</span>` : ''}
-            ${z.refunded ? `<span>İade edilen ${_rtEsc(z.refunded)}</span>` : ''}
-            ${z.atoz && z.atoz !== 'N' ? `<span style="color:#e11d48;font-weight:700">A-to-z: ${_rtEsc(z.atoz)}</span>` : ''}
-          </div>`; })()}
-      </div>
-      <div class="rt-side">
-        ${(() => { const st = v.key === 'RETURN_STARTED' && RT_AMZ_STAGE[rtAmzStageKey(r)];
-          return st ? `<span class="rt-verdict" style="--c:${st.c};--cb:${st.cb}">${st.icon} ${st.label}</span>`
-                    : `<span class="rt-verdict" style="--c:${v.c};--cb:${v.cb}">${v.icon} ${v.label}</span>`; })()}
-        ${rtIsDelayed(r) ? `<span class="rt-pill" style="color:#c2410c;background:#fff7ed">⚠️ .com iadesi gecikmeli</span>` : ''}
-        <span class="rt-pill" style="color:${sf.c};background:${sf.c}14">${r.source === 'amazon' ? 'İade' : 'SF'}: ${sf.label}</span>
-        ${rtCos(r) ? `<span class="rt-pill" style="color:${RT_COS[rtCos(r)].c};background:${RT_COS[rtCos(r)].cb}">${RT_COS[rtCos(r)].icon} ${RT_COS[rtCos(r)].label}</span>` : ''}
-        ${(() => { const lu = rtLabelUnusedDays(r);
-          if (lu !== null && lu >= RT_LABEL_UNUSED_DAYS) return `<span class="rt-age bad">⏰ ${lu} gündür .com etiketi kullanılmadı</span>`;
-          return `<span class="rt-age${late ? ' bad' : ''}">${age !== null ? (late ? `⏰ ${age} gündür .com iadesi yok` : `${age} gün önce açıldı`) : ''}</span>`; })()}
-      </div>
-    </div>
-    <div class="rt-amz">
-      <div>
-        <div class="rt-amz-title" style="color:${v.c}">${_rtEsc(amzTitle)}</div>
-        ${amzMsg ? `<div class="rt-amz-msg">${_rtEsc(amzMsg)}</div>` : ''}
-        ${a.rmaId ? `<div class="rt-amz-msg">.com RMA: <b style="font-family:var(--mono)">${_rtEsc(a.rmaId)}</b></div>` : ''}
-      </div>
-      ${money}
-    </div>
-    ${rtCosHtml(r)}
-    ${rtAmzRetHtml(r)}
-    ${rtDeppoHtml(r)}
-    ${rtTrackingHtml(r)}
-    <div class="rt-tl">${tl}</div>
-    <div class="rt-foot">
-      ${amzUrl ? `<a class="rt-link" href="${amzUrl}" target="_blank" rel="noopener">🛒 .com Siparişi</a>` : ''}
-      ${a.statusUrl ? `<a class="rt-link" href="${_rtEsc(a.statusUrl)}" target="_blank" rel="noopener">🔎 İade/Refund Durumu</a>` : ''}
-      ${a.labelUrl ? `<a class="rt-link" href="${_rtEsc(a.labelUrl)}" target="_blank" rel="noopener">🏷️ İade Etiketi</a>` : ''}
-      <a class="rt-link" href="https://panel.sellerflash.com/returns" target="_blank" rel="noopener">SF İadeler</a>
+  <div class="rt-dh">
+    <div class="r1">${flag ? `<span class="rt-flag">${flag}</span>` : ''}<span>${_rtEsc(store)} · ${r.source === 'amazon' ? 'Amazon API' : 'SF'}</span><button class="x" onclick="rtCloseDetail()" title="Kapat">✕</button></div>
+    <h2 title="Kopyala" onclick="rtCopy('${_rtEsc(r.sid)}')">${_rtEsc(r.sid)}</h2>
+    <div class="bid">Buyer ${r.buyerOrderId ? `<b title="Kopyala" onclick="rtCopy('${_rtEsc(r.buyerOrderId)}')">${_rtEsc(r.buyerOrderId)}</b>` : '<span style="color:#e11d48">—</span>'}${r.asin ? ` · ASIN ${_rtEsc(r.asin)}${(r.products || []).length > 1 ? ` +${r.products.length - 1}` : ''}` : ''}</div>
+    <div class="rt-chips2">${rtComBadge(r)}${rtIsDelayed(r) ? _rtSt('.com iadesi gecikmeli', '#c2410c', '#fff7ed') : ''}${lu !== null && lu >= RT_LABEL_UNUSED_DAYS ? _rtSt(`${lu} gündür etiket kullanılmadı`, '#be123c', '#fff1f2') : ''}</div>
+    <div class="rt-dact">
       ${r.dismissed
-        ? `<button class="rt-btn sm" onclick="dismissReturns([{mktId:'${r.mktId}',id:'${_rtEsc(String(r.id))}'}],true)">↩ Geri Al</button>
-           <span class="rt-age">🗑 ${_rtAgo(r.dismissedAt)} silindi</span>`
-        : `<button class="rt-btn sm dark" onclick="checkReturnNow('${r.mktId}','${_rtEsc(String(r.id))}',this)">🔄 Şimdi Kontrol Et</button>
-           <button class="rt-btn sm danger" onclick="if(confirm('${_rtEsc(r.sid)} iadesi panelden silinsin mi?\\n(SF\\'de kalır; bir daha kontrol edilmez. Silinenler\\'den geri alınabilir.)'))dismissReturns([{mktId:'${r.mktId}',id:'${_rtEsc(String(r.id))}'}])">🗑 Sil</button>`}
-      <span class="rt-checked">${a.checkedAt ? `.com kontrol: ${_rtAgo(a.checkedAt)}` : '.com kontrol: —'}</span>
+        ? `<button class="rt-btn sm" onclick="dismissReturns([{mktId:'${r.mktId}',id:'${_rtEsc(String(r.id))}'}],true)">↩ Geri al</button>`
+        : `<button class="rt-btn sm primary" onclick="checkReturnNow(${idq},this)">🔄 Şimdi kontrol et</button>`}
+      ${amzUrl ? `<a class="rt-btn sm" href="${amzUrl}" target="_blank" rel="noopener" style="text-decoration:none">🛒 .com siparişi</a>` : ''}
+      ${a.labelUrl ? `<a class="rt-btn sm" href="${_rtEsc(a.labelUrl)}" target="_blank" rel="noopener" style="text-decoration:none">🏷️ Etiket</a>` : ''}
+      ${r.dismissed ? '' : `<button class="rt-btn sm danger" onclick="if(confirm('${_rtEsc(r.sid)} iadesi panelden silinsin mi?\\n(Bir daha kontrol edilmez. Silinenler\\'den geri alınabilir.)'))dismissReturns([{mktId:'${r.mktId}',id:'${_rtEsc(String(r.id))}'}])">🗑 Sil</button>`}
     </div>
+  </div>
+  <div class="rt-sec"><h4>Para</h4><div class="rt-kv">
+    <span class="k">Sipariş tutarı</span><b>${a.grandTotal != null ? _rtMoney(a.grandTotal) : '—'}</b>
+    <span class="k">Satıcı iadesi</span><span style="font-weight:600;color:${sel === 'DONE' ? '#047857' : sel === 'NONE' ? '#b45309' : 'var(--text3)'}">${sel === 'DONE' ? `Yapıldı · ${_rtMoney(rtSellerAmt(r))}` : sel === 'NONE' ? 'Yapılmadı · $0.00' : 'Bilinmiyor (Amazon iade raporunda yok)'}</span>
+    <span class="k">.com para iadesi</span><span style="font-weight:600;color:${com === 'RECEIVED' ? '#047857' : com === 'WAITING' ? '#b45309' : com === 'NOT_OPENED' ? '#be123c' : 'var(--text3)'}">${com === 'RECEIVED' ? `Alındı · ${_rtMoney(a.refundTotal)}${a.grandTotal != null ? ` / ${_rtMoney(a.grandTotal)}` : ''}` : com === 'WAITING' ? 'Bekleniyor · ürün Amazon\'a ulaşınca' : com === 'NOT_OPENED' ? '.com iadesi açılmamış' : '—'}</span>
+    ${r.source === 'amazon' ? '' : `<span class="k">SF iade ücreti</span><span>${_rtMoney(r.totalCharge)} ${r.isPaid ? '<span style="color:#059669">· ödendi</span>' : '<span style="color:#d97706">· ödenmedi</span>'}</span>`}
+  </div></div>
+  <div class="rt-sec"><h4>.com iadesi ${rtComBadge(r)}</h4>
+    <div class="rt-note"><b style="color:${v.c}">${_rtEsc(amzTitle)}</b>${amzMsg ? `<br>${_rtEsc(amzMsg)}` : ''}</div>
+    <div class="rt-kv">
+      ${a.rmaId ? `<span class="k">.com RMA</span><code>${_rtEsc(a.rmaId)}</code>` : ''}
+      ${a.statusUrl ? `<span class="k">Durum sayfası</span><a class="rt-link" style="justify-self:start" href="${_rtEsc(a.statusUrl)}" target="_blank" rel="noopener">🔎 İade / refund durumu</a>` : ''}
+      <span class="k">Son kontrol</span><span>${a.checkedAt ? _rtAgo(a.checkedAt) : '—'}</span>
+    </div>
+  </div>
+  <div class="rt-sec"><h4>Müşteri iadesi ${_rtSt(_rtEsc(sf.label), sf.c, sf.c + '14')}</h4><div class="rt-kv">
+    <span class="k">Kargo</span><span>${r.carrier || r.trackingNumber ? `${_rtEsc(r.carrier || '?')} ${r.trackingNumber ? (trk ? `<a href="${_rtEsc(trk)}" target="_blank" rel="noopener"><code>${_rtEsc(r.trackingNumber)}</code></a>` : `<code>${_rtEsc(r.trackingNumber)}</code>`) : ''}` : 'Etiket henüz yok'}</span>
+    ${r.rmaNumber && r.source !== 'amazon' ? `<span class="k">SF RMA</span><code>${_rtEsc(r.rmaNumber)}</code>` : ''}
+    ${z?.rma ? `<span class="k">Amazon RMA</span><code>${_rtEsc(z.rma)}</code>` : ''}
+    ${z?.status || z?.reason ? `<span class="k">Durum</span><span>${_rtEsc([z.status, z.reason].filter(Boolean).join(' · '))}</span>` : ''}
+    ${z?.trackingId && z.trackingId !== r.trackingNumber ? `<span class="k">İade kargosu</span><span>${_rtEsc(z.carrier || '')} ${zt ? `<a href="${_rtEsc(zt)}" target="_blank" rel="noopener"><code>${_rtEsc(z.trackingId)}</code></a>` : `<code>${_rtEsc(z.trackingId)}</code>`}</span>` : ''}
+    ${z?.atoz && z.atoz !== 'N' ? `<span class="k">A-to-z</span><b style="color:#e11d48">${_rtEsc(z.atoz)}</b>` : ''}
+  </div></div>
+  ${rtCosHtml(r) ? `<div class="rt-sec" style="padding-top:4px">${rtCosHtml(r)}</div>` : ''}
+  ${rtAmzRetHtml(r) ? `<div class="rt-sec" style="padding-top:4px">${rtAmzRetHtml(r)}</div>` : ''}
+  ${rtDeppoHtml(r) ? `<div class="rt-sec" style="padding-top:4px">${rtDeppoHtml(r)}</div>` : ''}
+  ${rtTrackingHtml(r)}
+  <div class="rt-sec"><h4>Zaman çizelgesi</h4><div class="rt-vtl">${vtl}</div></div>
+  <div class="rt-links">
+    <a class="rt-link" href="https://panel.sellerflash.com/returns" target="_blank" rel="noopener">SF İadeler</a>
+    ${r.dismissed ? `<span class="rt-age">🗑 ${_rtAgo(r.dismissedAt)} silindi</span>` : ''}
   </div>`;
 }
 
@@ -5252,8 +5555,6 @@ function rtSelKey(r) { return `${r.mktId}:${r.id}`; }
 function rtToggleSel(mktId, id, on) {
   const k = `${mktId}:${id}`;
   if (on) _rtSel.add(k); else _rtSel.delete(k);
-  const el = document.getElementById(`rt-item-${mktId}-${id}`);
-  if (el) el.classList.toggle('sel', !!on);
   renderReturnsSelBar(rtFiltered());
 }
 function rtSelectAllVisible(on) {
