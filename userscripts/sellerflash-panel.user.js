@@ -274,7 +274,7 @@
             const raw = localStorage.getItem('selectedMarket');
             if (!raw) return null;
             const data = JSON.parse(raw);
-            // id = customer marketplace id (78524 gibi)
+            // id = customer marketplace id (130702 gibi)
             const id = data?.id || data?.marketPlaceId || data?.customerMarketPlaceId;
             return id ? String(id) : null;
         } catch(e) { return null; }

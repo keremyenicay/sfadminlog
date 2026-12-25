@@ -1535,7 +1535,7 @@ td{padding:11px 16px;}
     <div class="cfg-label">Supabase Anon Key</div>
     <input class="cfg-input" id="cfg-key" type="text" placeholder="eyJ... veya sb_publishable_..." autocomplete="new-password" spellcheck="false" autocorrect="off" autocapitalize="off">
     <div class="cfg-label">Marketplace ID'ler (virgülle)</div>
-    <input class="cfg-input" id="cfg-mkts" type="text" placeholder="78524,87709" value="78524,87709" autocomplete="off" autocorrect="off">
+    <input class="cfg-input" id="cfg-mkts" type="text" placeholder="130702,191308,216116" value="" autocomplete="off" autocorrect="off">
     <div class="cfg-label">Sunucu URL (Komut Paneli için)</div>
     <input class="cfg-input" id="cfg-server" type="url" placeholder="https://your-app.railway.app" autocomplete="off" autocorrect="off" autocapitalize="off">
     <div class="cfg-label">Sunucu API Key (Güvenlik)</div>
@@ -1882,7 +1882,10 @@ td{padding:11px 16px;}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
-let CFG = { url: '', key: '', mkts: ['78524', '87709'], serverUrl: '', apiKey: '' };
+let CFG = { url: '', key: '', mkts: [], serverUrl: '', apiKey: '' };
+// Kapatılan mağazalar (78524 New'ss Store, 87709 NewFTM): kayıtlı ayarda kalmış olsa da gösterilmez
+const REMOVED_MKT_IDS = new Set(['78524', '87709']);
+const _cleanMkts = m => (Array.isArray(m) ? m : []).map(x => String(x).trim()).filter(x => x && !REMOVED_MKT_IDS.has(x));
 let _allOrders    = [];
 let _activeFilter = 'all';
 let _activeMkt    = null;
@@ -1896,7 +1899,13 @@ let _amazonSkipSid = null;   // Atlama isteği gönderilmiş sipariş (sunucu i�
 function loadConfig() {
   const saved = localStorage.getItem('sf_cfg');
   if (saved) {
-    try { CFG = JSON.parse(saved); return true; }
+    try {
+      CFG = JSON.parse(saved);
+      const before = (CFG.mkts || []).length;
+      CFG.mkts = _cleanMkts(CFG.mkts);
+      if (CFG.mkts.length !== before) localStorage.setItem('sf_cfg', JSON.stringify(CFG));
+      return true;
+    }
     catch(e) {}
   }
   return false;
@@ -1905,7 +1914,7 @@ function loadConfig() {
 function saveConfig() {
   const url       = document.getElementById('cfg-url').value.trim().replace(/\/$/, '');
   const key       = document.getElementById('cfg-key').value.trim();
-  const mkts      = document.getElementById('cfg-mkts').value.split(',').map(s => s.trim()).filter(Boolean);
+  const mkts      = _cleanMkts(document.getElementById('cfg-mkts').value.split(','));
   const serverUrl = document.getElementById('cfg-server').value.trim().replace(/\/$/, '');
   const apiKey    = document.getElementById('cfg-apikey').value.trim();
   if (!url || !key) { showToast('URL ve Key zorunludur!', 'error'); return; }
@@ -2077,7 +2086,7 @@ async function fetchAllData(dirty = null) {
         total += profit;
         if (o.orderDate && o.orderDate >= todayStart.getTime()) todayTotal += profit;
       }
-      const currency = ['78524','216116','87709'].includes(String(mktId)) ? 'AUD' : String(mktId) === '191308' ? 'GBP' : 'EUR';
+      const currency = String(mktId) === '216116' ? 'AUD' : String(mktId) === '191308' ? 'GBP' : 'EUR';
       const rate = _rates[currency] || 1;
       _profitData[mktId] = { total, todayTotal, currency, totalTRY: total * rate, todayTotalTRY: todayTotal * rate };
     } catch(e) { _profitData[mktId] = { total:0, todayTotal:0, currency:'EUR', totalTRY:0, todayTotalTRY:0 }; }
@@ -2091,7 +2100,7 @@ async function fetchAllData(dirty = null) {
       const dbFull = dbCache[mktId] || {};
       for (const [sid, o] of Object.entries(dbFull)) {
         if (o.finalProfit !== undefined && o.finalProfit !== null) {
-          const currency = ['78524','216116','87709'].includes(String(mktId)) ? 'AUD' : String(mktId) === '191308' ? 'GBP' : 'EUR';
+          const currency = String(mktId) === '216116' ? 'AUD' : String(mktId) === '191308' ? 'GBP' : 'EUR';
           _dbAllOrders[sid] = { ...o, sid, mktId, currency, storeName: storeNames[mktId] || String(mktId) };
         }
       }
@@ -3176,6 +3185,15 @@ async function refreshAll(dirty = null) {
   }
   _isRefreshing = true;
   try {
+    // Kayıtlı mağaza listesi boşsa (ör. yalnız kapatılan mağazalar kayıtlıydı) ACCOUNTS'tan doldur
+    if (!(CFG.mkts || []).length) {
+      try {
+        const raw = await sbGet('ACCOUNTS');
+        const acc = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        CFG.mkts = _cleanMkts((Array.isArray(acc) ? acc : []).map(a => a.marketplaceId || a.marketPlaceId || a.id));
+        if (CFG.mkts.length) localStorage.setItem('sf_cfg', JSON.stringify(CFG));
+      } catch (_) {}
+    }
     await fetchAllData(dirty);
   } catch(e) {
     setConnState('error');
