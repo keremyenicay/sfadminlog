@@ -1376,6 +1376,39 @@ td{padding:11px 16px;}
   #profit-view .ux-kpis{grid-template-columns:1fr 1fr;}
   #profit-view .ux-kpi{border-bottom:1px solid var(--ux-line2);}
 }
+
+/* Mesajlar */
+#msg-search{flex:0 1 260px;}
+.msg-autobar:empty{display:none;}
+.msg-autobar{padding:8px 24px 0;}
+.msg-filter{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:0 24px;background:#fff;border-bottom:1px solid var(--ux-line);}
+.msg-filter .profit-period-btn{padding:10px 0;font:600 12.5px var(--sans);color:var(--text3);border:0;border-bottom:2px solid transparent;background:none;border-radius:0;box-shadow:none;white-space:nowrap;}
+.msg-filter .profit-period-btn.active{color:var(--text);border-bottom-color:var(--ux-acc);}
+.msg-filter .cmd-btn{padding:5px 10px;font-size:12px;margin:6px 0;}
+.msg-split{padding:14px 24px calc(24px + var(--safe-bot));}
+.msg-detail{display:none;}
+@media (min-width:1101px){
+  #msg-view{display:none;flex-direction:column;overflow:hidden!important;}
+  #msg-view[style*="block"]{display:flex!important;}
+  .msg-split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);padding:0;}
+  .msg-listwrap{overflow-y:auto;border-right:1px solid var(--ux-line);background:#fff;}
+  .msg-detail{display:block;overflow-y:auto;background:#fff;padding:0 0 24px;}
+  #msg-list .msg-card{border:0!important;border-radius:0!important;margin:0!important;box-shadow:none!important;border-bottom:1px solid var(--ux-line2)!important;}
+  #msg-list .msg-card:hover{background:#fafbff!important;}
+  #msg-list .msg-card.sel{background:#f5f7ff!important;box-shadow:inset 3px 0 0 var(--ux-acc)!important;}
+  #msg-list .msg-caret{display:none;}
+  #msg-list .msg-head>div:first-child>div>div:last-child{max-width:260px!important;}
+  .msg-dhead{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--ux-line);padding:16px 22px!important;cursor:default!important;}
+  .msg-dhead .msg-caret{display:none;}
+  .msg-dhead>div:first-child>div>div:last-child{max-width:none!important;white-space:normal!important;}
+  .msg-detail>[id^="msg-body-"]{padding:16px 22px!important;max-width:860px;}
+}
+@media (max-width:760px){
+  #msg-search{flex:1 1 100%;order:3;}
+  .msg-filter{padding:0 12px;gap:12px;}
+  .msg-split{padding:12px;}
+  .msg-autobar{padding:8px 12px 0;}
+}
 </style>
 </head>
 <body data-view="orders">
@@ -1543,20 +1576,21 @@ td{padding:11px 16px;}
   </div>
 </div>
 
-<div id="msg-view" style="display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;background:linear-gradient(135deg,#eef2ff 0%,#f4f7fb 100%);overflow-y:auto;">
-  <div style="max-width:780px;margin:0 auto;padding:16px 16px calc(16px + var(--safe-bot));">
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
-      <button class="cmd-btn" onclick="scanMessages(this)" style="background:#2563eb;color:#fff;">🔄 Mesajları Tara</button>
-      <div id="msg-filter" style="display:flex;gap:6px;flex-wrap:wrap;flex:1;"></div>
+<div id="msg-view" class="ux-view" style="display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;overflow-y:auto;">
+  <div class="ux-top">
+    <div style="min-width:0"><div class="rt-crumb">Panel / Mesajlar</div><h1>Müşteri mesajları</h1></div>
+    <span class="sp"></span>
+    <input id="msg-search" class="rt-search" type="text" placeholder="🔎 Order ID ile ara…" autocomplete="off" autocorrect="off" autocapitalize="off" oninput="setMsgSearch(this.value)">
+    <button class="rt-btn primary" onclick="scanMessages(this)">🔄 Mesajları tara</button>
+  </div>
+  <div id="msg-auto-bar" class="msg-autobar"></div>
+  <div id="msg-filter" class="msg-filter"></div>
+  <div class="msg-split">
+    <div class="msg-listwrap">
+      <div id="msg-list"></div>
+      <div id="msg-empty" style="display:none;text-align:center;padding:40px 16px;color:var(--text3);font-size:14px;">Bekleyen mesaj yok. "Mesajları Tara" ile kontrol et.</div>
     </div>
-    <div id="msg-auto-bar" style="margin-bottom:12px;"></div>
-    <div style="margin-bottom:12px;">
-      <input id="msg-search" type="text" placeholder="🔎 Order ID ile mesaj ara..." autocomplete="off" autocorrect="off" autocapitalize="off"
-             oninput="setMsgSearch(this.value)"
-             style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg1);color:var(--text);">
-    </div>
-    <div id="msg-list"></div>
-    <div id="msg-empty" style="display:none;text-align:center;padding:40px 16px;color:var(--text3);font-size:14px;">Bekleyen mesaj yok. "Mesajları Tara" ile kontrol et.</div>
+    <div id="msg-detail" class="msg-detail"></div>
   </div>
 </div>
 
@@ -3748,7 +3782,40 @@ const REPLY_TEMPLATES = {
 };
 
 const _msgOpenIds = new Set();
+// Geniş ekranda: solda liste, sağda seçili mesaj (kartın gövdesi sağ panele taşınır, yazılan metin korunur)
+let _msgSel = null;
+const msgWide = () => window.innerWidth > 1100;
+function msgSelect(mktId, id) {
+  const det = document.getElementById('msg-detail');
+  if (!det) return;
+  const prev = det.querySelector('[id^="msg-body-"]');
+  if (prev) { const card = document.getElementById('msg-card-' + prev.id.slice(9)); if (card) { prev.style.display = 'none'; card.appendChild(prev); } }
+  det.innerHTML = '';
+  _msgSel = mktId + ':' + id;
+  document.querySelectorAll('#msg-list .msg-card.sel').forEach(e => e.classList.remove('sel'));
+  const card = document.getElementById(`msg-card-${mktId}-${id}`);
+  const body = document.getElementById(`msg-body-${mktId}-${id}`);
+  if (!card || !body) { det.innerHTML = '<div class="rt-dp-empty">Bir mesaj seç.</div>'; return; }
+  card.classList.add('sel');
+  const head = card.querySelector('.msg-head').cloneNode(true);
+  head.removeAttribute('onclick'); head.classList.add('msg-dhead');
+  head.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  det.appendChild(head);
+  body.style.display = 'block';
+  det.appendChild(body);
+  det.scrollTop = 0;
+}
+function msgSyncDetail(rows) {
+  const det = document.getElementById('msg-detail');
+  if (!det) return;
+  if (!msgWide()) { det.innerHTML = ''; return; }
+  const keep = _msgSel && rows.find(r => r.mktId + ':' + r.id === _msgSel);
+  const r = keep || rows[0];
+  if (r) msgSelect(r.mktId, r.id); else det.innerHTML = '';
+}
+window.addEventListener('resize', () => { if (typeof _msgPanelOpen !== 'undefined' && _msgPanelOpen && (msgWide() !== window._msgWasWide)) { window._msgWasWide = msgWide(); renderMsgPanel(); } });
 function toggleMsgCard(mktId, id) {
+  if (msgWide()) { msgSelect(mktId, id); return; }
   const key = mktId + ':' + id;
   const body = document.getElementById(`msg-body-${mktId}-${id}`);
   const car  = document.getElementById(`msg-caret-${mktId}-${id}`);
@@ -3845,6 +3912,7 @@ function renderMsgPanel() {
       ? 'Bu order id ile mesaj bulunamadı.'
       : 'Bekleyen mesaj yok. "Mesajları Tara" ile kontrol et.';
     empty.style.display = 'block';
+    const det = document.getElementById('msg-detail'); if (det) det.innerHTML = '';
     return;
   }
   empty.style.display = 'none';
@@ -3867,10 +3935,10 @@ function renderMsgPanel() {
       `<button class="cmd-btn" style="background:var(--bg2);color:var(--text2);padding:3px 8px;font-size:11px;" onclick="useTemplate('${r.mktId}','${r.id}','${k}')">${t.label}</button>`).join('');
 
     return `
-    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,0.04);overflow:hidden;">
-      <div onclick="toggleMsgCard('${r.mktId}','${r.id}')" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 14px;cursor:pointer;">
+    <div class="msg-card${_msgSel === r.mktId + ':' + r.id ? ' sel' : ''}" id="msg-card-${r.mktId}-${r.id}" style="background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,0.04);overflow:hidden;">
+      <div class="msg-head" onclick="toggleMsgCard('${r.mktId}','${r.id}')" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 14px;cursor:pointer;">
         <div style="display:flex;gap:8px;min-width:0;">
-          <span id="msg-caret-${r.mktId}-${r.id}" style="font-size:12px;color:var(--text3);margin-top:2px;">${open ? '▼' : '▶'}</span>
+          <span class="msg-caret" id="msg-caret-${r.mktId}-${r.id}" style="font-size:12px;color:var(--text3);margin-top:2px;">${open ? '▼' : '▶'}</span>
           <div style="min-width:0;">
             <span style="font-size:13px;font-weight:700;color:var(--text);">${analyzed && r.riskLevel === 'high' ? '🔴 ' : ''}${_msgEsc(r.customerName)}</span>
             <div style="font-size:11px;color:var(--text3);">${_msgEsc(r.amazonOrderId || r.sellerOrderId || '')} · ${_msgEsc(r.mktId)} ${r.countryCode ? '· '+_msgEsc(r.countryCode) : ''}</div>
@@ -3914,6 +3982,7 @@ function renderMsgPanel() {
       </div>
     </div>`;
   }).join('');
+  msgSyncDetail(rows);
 }
 
 function setMsgFilter(f, btn) {
