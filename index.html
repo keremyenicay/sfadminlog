@@ -1341,6 +1341,41 @@ td{padding:11px 16px;}
   tr.row-cancelreq td:first-child{box-shadow:none;}
   tbody tr.row-cancelreq{border-left:4px solid var(--red);}
 }
+
+/* ortak ekran gövdesi (Kâr / Mesajlar / Ara) */
+.ux-view{background:#f6f7fb;}
+.ux-view .ux-top{margin:0;}
+.ux-body{padding:18px 24px calc(28px + var(--safe-bot));}
+.ux-card{background:#fff;border:1px solid var(--ux-line);border-radius:12px;overflow:hidden;}
+.ux-tabs{display:flex;gap:18px;padding:0 18px;border-bottom:1px solid var(--ux-line);overflow-x:auto;scrollbar-width:none;}
+.ux-tabs>button{padding:10px 0!important;font:600 12.5px var(--sans)!important;color:var(--text3)!important;border:0!important;border-bottom:2px solid transparent!important;background:none!important;border-radius:0!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;}
+.ux-tabs>button.active,.ux-tabs>button.on{color:var(--text)!important;border-bottom-color:var(--ux-acc)!important;}
+.ux-seg{display:inline-flex;background:#f1f5f9;border-radius:9px;padding:3px;gap:2px;overflow-x:auto;max-width:100%;scrollbar-width:none;}
+.ux-seg .profit-period-btn{border:0;background:none;padding:6px 11px;border-radius:7px;font:600 12.5px var(--sans);color:var(--text3);box-shadow:none;white-space:nowrap;}
+.ux-seg .profit-period-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.12);}
+.ux-gridhead{background:#fafbfd;border-bottom:1px solid var(--ux-line);font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.4px;text-transform:uppercase;}
+.ux-gridrow{border-bottom:1px solid var(--ux-line2);background:#fff;}
+.ux-gridrow:hover{background:#fafbff;}
+.ux-gridrow:last-child{border-bottom:0;}
+.ux-oid{font:600 12.5px var(--mono);color:var(--text);}
+.ux-sub{font-size:11.5px;color:var(--text3);margin-top:2px;}
+.pf-row{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(150px,1fr) minmax(170px,1.2fr) 110px 120px;gap:12px;align-items:center;padding:10px 18px;}
+.pf-row .r{text-align:right;}
+#profit-view .ux-kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));}
+@media (max-width:760px){
+  .ux-view .ux-top{display:flex;flex-wrap:wrap;padding:8px 12px;position:sticky;}
+  .ux-view .ux-top>div:first-child{display:none;}
+  .ux-view .ux-top .sp{display:none;}
+  .ux-body{padding:12px 12px calc(24px + var(--safe-bot));}
+  .ux-gridhead.pf-row{display:none;}
+  .pf-row{grid-template-columns:1fr auto;gap:4px 10px;padding:10px 12px;}
+  .pf-row>div:nth-child(2){grid-column:1;grid-row:2;}
+  .pf-row>div:nth-child(3){grid-column:1 / -1;}
+  .pf-row>div:nth-child(4){grid-column:2;grid-row:1;}
+  .pf-row>div:nth-child(5){grid-column:2;grid-row:2;}
+  #profit-view .ux-kpis{grid-template-columns:1fr 1fr;}
+  #profit-view .ux-kpi{border-bottom:1px solid var(--ux-line2);}
+}
 </style>
 </head>
 <body data-view="orders">
@@ -1470,22 +1505,23 @@ td{padding:11px 16px;}
 
 <!-- MAIN -->
 <!-- KÂR RAPORU VIEW (ayrı sayfa) -->
-<div id="profit-view" style="display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;background:linear-gradient(135deg,#e6effa 0%,#f4f7fb 100%);overflow-y:auto;">
-  <div style="max-width:900px;margin:0 auto;padding:16px 16px calc(16px + var(--safe-bot));">
-    <!-- Özet Kartlar -->
-    <div id="profit-summary-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;"></div>
-    <!-- Dönem Filtreleri -->
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+<div id="profit-view" class="ux-view" style="display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;overflow-y:auto;">
+  <div class="ux-top">
+    <div style="min-width:0"><div class="rt-crumb">Panel / Kâr</div><h1>Kâr raporu</h1></div>
+    <span class="sp"></span>
+    <div class="ux-seg" id="profit-periods">
       <button class="profit-period-btn active" onclick="setProfitPeriod('today',this)">Bugün</button>
       <button class="profit-period-btn" onclick="setProfitPeriod('yesterday',this)">Dün</button>
-      <button class="profit-period-btn" onclick="setProfitPeriod('week',this)">Son 7 Gün</button>
-      <button class="profit-period-btn" onclick="setProfitPeriod('month',this)">Bu Ay</button>
-      <button class="profit-period-btn" onclick="setProfitPeriod('month30',this)">Son 30 Gün</button>
+      <button class="profit-period-btn" onclick="setProfitPeriod('week',this)">7 gün</button>
+      <button class="profit-period-btn" onclick="setProfitPeriod('month',this)">Bu ay</button>
+      <button class="profit-period-btn" onclick="setProfitPeriod('month30',this)">30 gün</button>
       <button class="profit-period-btn" onclick="setProfitPeriod('all',this)">Tümü</button>
-      <button class="profit-period-btn" id="profit-custom-btn" onclick="setProfitPeriod('custom',this)">📅 Tarih Seç</button>
+      <button class="profit-period-btn" id="profit-custom-btn" onclick="setProfitPeriod('custom',this)">📅 Tarih</button>
     </div>
-    <!-- Özel Tarih Aralığı (Takvim) -->
-    <div id="profit-custom-range" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 2px 10px rgba(15,23,42,0.04);">
+  </div>
+  <div class="ux-body">
+    <div class="ux-kpis" id="profit-summary-cards"></div>
+    <div id="profit-custom-range" style="display:none;margin:12px 0 0;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 2px 10px rgba(15,23,42,0.04);">
       <div style="display:flex;flex-direction:column;gap:3px;">
         <label style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;">Başlangıç</label>
         <input type="date" id="profit-date-from" style="font-family:var(--mono);font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text1);">
@@ -1496,17 +1532,13 @@ td{padding:11px 16px;}
       </div>
       <button class="profit-period-btn active" style="align-self:flex-end;" onclick="applyProfitCustomRange()">Uygula</button>
     </div>
-    <!-- Mağaza Filtresi -->
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" id="profit-mkt-filter"></div>
-    <!-- Liste -->
-    <div style="background:var(--bg1);border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(15,23,42,0.05);">
-      <div style="display:grid;grid-template-columns:1fr auto auto;background:var(--bg2);border-bottom:2px solid var(--border);padding:8px 14px;gap:8px;">
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);font-weight:700;">Sipariş · Mağaza · Tarih</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);font-weight:700;text-align:right;">Kâr</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);font-weight:700;text-align:right;">₺</span>
+    <div class="ux-card">
+      <div class="ux-tabs" id="profit-mkt-filter"></div>
+      <div class="ux-gridhead pf-row">
+        <span>Sipariş</span><span>Mağaza · tarih</span><span>Gerçek kâr (Amazon)</span><span class="r">Kâr</span><span class="r">₺</span>
       </div>
       <div id="profit-tbody"></div>
-      <div id="profit-empty" style="display:none;text-align:center;padding:32px;color:var(--text3);font-size:14px;">Bu dönem için kâr verisi bulunamadı.</div>
+      <div id="profit-empty" style="display:none;text-align:center;padding:40px;color:var(--text3);font-size:14px;">Bu dönem için kâr verisi bulunamadı.</div>
     </div>
   </div>
 </div>
@@ -4348,7 +4380,7 @@ function renderProfitPanel() {
   // Mağaza filtre butonları
   const mktFilterEl = document.getElementById('profit-mkt-filter');
   const mktIds = [...new Set(Object.values(db).map(o => o.mktId))].filter(Boolean);
-  mktFilterEl.innerHTML = `<button class="profit-mkt-btn${_profitMktFilter===null?' active':''}" onclick="_profitMktFilter=null;renderProfitPanel()">Tümü</button>`
+  mktFilterEl.innerHTML = `<button class="profit-mkt-btn${_profitMktFilter===null?' active':''}" onclick="_profitMktFilter=null;renderProfitPanel()">Tüm mağazalar</button>`
     + mktIds.map(m => { const sn = (window._dbAllOrders && Object.values(window._dbAllOrders).find(o=>o.mktId===m)?.storeName) || m; return `<button class="profit-mkt-btn${_profitMktFilter===m?' active':''}" onclick="_profitMktFilter='${m}';renderProfitPanel()">${sn}</button>`; }).join('');
 
   // Filtrele
@@ -4392,9 +4424,9 @@ let rows = Object.values(db).filter(o => {
     ...(pendN ? [{ label: 'Kargo bekleyen (Amazon)', val: pendN, isCount: true }] : []),
   ];
   summaryEl.innerHTML = summaryCards.map(c => `
-    <div class="profit-summary-card">
-      <div class="psc-label">${c.label}</div>
-      <div class="psc-val">${c.isCount ? c.val : c.isTRY ? fmtTRY(c.val) : fmtCur(c.val, c.cur)}</div>
+    <div class="ux-kpi">
+      <div class="l">${c.label}</div>
+      <div class="v" style="color:${c.isCount ? 'var(--text)' : (c.val < 0 ? 'var(--red)' : c.isTRY ? '#0f172a' : 'var(--seller-green)')}">${c.isCount ? c.val : c.isTRY ? fmtTRY(c.val) : fmtCur(c.val, c.cur)}</div>
     </div>`).join('');
 
   // Tablo
@@ -4413,20 +4445,16 @@ let rows = Object.values(db).filter(o => {
     const tryVal = p * dayRate;
     const curSym = cur==='AUD'?'A$':cur==='GBP'?'£':'€';
     const profitColor = p >= 0 ? 'var(--seller-green)' : 'var(--red)';
-    const bg = i % 2 === 0 ? 'var(--bg1)' : 'var(--bg2)';
-    return `<div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--border);background:${bg};">
-      <div>
-        <div style="font-family:var(--mono);font-size:11px;color:var(--seller-blue);line-height:1.3;">${o.sid||'—'}</div>
-        <div style="font-size:10px;color:var(--text3);margin-top:1px;">${o.storeName||o.mktId||'—'} · ${fmtDate(o.orderDate)}</div>
-        <div style="font-size:9px;color:var(--text3);margin-top:2px;font-family:var(--mono);">💱 ${fmtDate(o.orderDate)} kuru: 1${curSym} = ₺${fmtRate(dayRate)}</div>
-        ${(() => { const f = amzOf(o); if (!f) return '';
-          if (f.realProfit == null) return `<div style="font-size:10px;color:var(--text3);margin-top:2px;">🛰 ${f.pending ? 'Amazon: kargolanınca hesaplanacak' : 'Gerçek kâr hesaplanamadı (alış bilgisi yok)'}</div>`;
+    return `<div class="pf-row ux-gridrow">
+      <div><div class="ux-oid">${o.sid||'—'}</div><div class="ux-sub">💱 1${curSym} = ₺${fmtRate(dayRate)}</div></div>
+      <div><div style="font-weight:600;font-size:12.5px">${o.storeName||o.mktId||'—'}</div><div class="ux-sub">${fmtDate(o.orderDate)}</div></div>
+      <div style="font-size:12px">${(() => { const f = amzOf(o); if (!f) return '<span class="ux-sub">—</span>';
+          if (f.realProfit == null) return `<span class="ux-sub">${f.pending ? '⏳ kargolanınca hesaplanacak' : 'hesaplanamadı (alış yok)'}</span>`;
           const c = f.realProfit >= 0 ? 'var(--seller-green)' : 'var(--red)';
-          const tip = `Amazon net ${fmtCur(f.net,cur)} = satış ${fmtCur(f.sales,cur)}, ücret ${fmtCur(f.fees,cur)}, KDV/GST ${fmtCur(f.withheld,cur)}, promosyon ${fmtCur(f.promotions,cur)}, iade ${fmtCur(f.refunds,cur)} · alış ${fmtCur(f.purchaseLocal||0,cur)} · depo ${fmtCur(f.whCostLocal||0,cur)}`;
-          return `<div style="font-size:11px;margin-top:2px;" title="${tip}">🛰 Gerçek: <b style="color:${c};font-family:var(--mono)">${fmtCur(f.realProfit,cur)}</b> <span style="color:var(--text3);font-size:10px">(Amazon net ${fmtCur(f.net,cur)}${f.deferred ? ' · ertelenmiş' : ''})</span></div>`; })()}
-      </div>
-      <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:${profitColor};text-align:right;white-space:nowrap;">${fmtCur(p,cur)}</div>
-      <div style="font-family:var(--mono);font-size:12px;font-weight:600;color:#dc2626;text-align:right;white-space:nowrap;">${fmtTRY(tryVal)}</div>
+          const tip = `Amazon net ${fmtCur(f.net,cur)} = satış ${fmtCur(f.sales,cur)}, ücret ${fmtCur(f.fees,cur)}, KDV/GST ${fmtCur(f.withheld,cur)}, promosyon ${fmtCur(f.promotions,cur)}, iade ${fmtCur(f.refunds,cur)} · alış ${fmtCur(f.purchaseLocal||0,cur)}`;
+          return `<span title="${tip}"><b style="color:${c};font-family:var(--mono)">${fmtCur(f.realProfit,cur)}</b> <span class="ux-sub">net ${fmtCur(f.net,cur)}</span></span>`; })()}</div>
+      <div class="r" style="font-family:var(--mono);font-size:13px;font-weight:700;color:${profitColor};white-space:nowrap;">${fmtCur(p,cur)}</div>
+      <div class="r" style="font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--text2);white-space:nowrap;">${fmtTRY(tryVal)}</div>
     </div>`;
   }).join('');
 }
