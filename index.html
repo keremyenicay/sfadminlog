@@ -1189,15 +1189,272 @@ table.rt-t{width:100%;border-collapse:collapse;}
   .rt-sub2{max-width:60vw;}
   .rt-dp{width:100%;}
 }
+
+/* ══════════════════════════════════════
+   SaaS GÖRÜNÜM KATMANI (tüm ekranlar)
+══════════════════════════════════════ */
+:root{--sbw:244px;--ux-line:#e7eaf1;--ux-line2:#eef1f6;--ux-acc:#4f46e5;--ux-acc2:#eef2ff;}
+body{background:#f6f7fb;}
+body::before{display:none;}
+/* sol menü */
+.app-sb{position:fixed;top:0;left:0;bottom:0;width:var(--sbw);z-index:70;background:#0b1220;color:#cbd5e1;display:flex;flex-direction:column;gap:2px;padding:calc(14px + var(--safe-top)) 12px calc(12px + var(--safe-bot));overflow-y:auto;}
+.rt-nav .i{width:18px;text-align:center;font-size:14px;flex:none;}
+.rt-nav .c.red{background:#e11d48;color:#fff;}
+.rt-nav .c.grn{background:#16a34a;color:#fff;}
+.app-conn{display:flex;align-items:center;gap:8px;color:#94a3b8;}
+.app-conn .conn-dot{width:8px;height:8px;border-radius:50%;flex:none;}
+.app-conn .conn-dot:not(.green):not(.orange){background:#64748b;}
+.app-refresh{margin-left:auto;border:1px solid #1e293b;background:#111a2e;color:#cbd5e1;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;}
+.app-refresh:hover{background:#1e293b;color:#fff;}
+.app-refresh svg{transition:transform .6s;}
+.app-refresh.spinning svg{transform:rotate(360deg);}
+.app-scrim{display:none;}
+#app-mtop{display:none;}
+.ux-mact{display:none;}
+/* İadeler: kendi menüsü artık ikinci (açık renk) panel */
+#returns-view .rt-sb{background:#fff;color:var(--text2);border-right:1px solid var(--rt-line);padding-top:16px;}
+#returns-view .rt-sb .rt-nav{color:var(--text2);}
+#returns-view .rt-sb .rt-nav:hover{background:#f1f5f9;color:var(--text);}
+#returns-view .rt-sb .rt-nav.on{background:var(--rt-acc2);color:#3730a3;}
+#returns-view .rt-sb .rt-nav .c{background:#f1f5f9;color:var(--text3);}
+#returns-view .rt-sb .rt-nav.on .c{background:#e0e7ff;color:#3730a3;}
+#returns-view .rt-sb .rt-grp{color:#94a3b8;}
+#returns-view .rt-sbfoot{border-top-color:var(--rt-line);color:var(--text3);}
+#returns-view .rt-sbfoot a{color:var(--seller-blue);}
+#returns-view .rt-app{grid-template-columns:220px minmax(0,1fr) 430px;}
+#returns-view .rt-app.nodet{grid-template-columns:220px minmax(0,1fr) 0;}
+/* ortak sayfa başlığı + KPI şeridi */
+#main{max-width:none;padding:0 24px calc(40px + var(--safe-bot));}
+.ux-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;margin:0 -24px 18px;padding:12px 24px;padding-top:calc(12px + var(--safe-top));background:#fff;border-bottom:1px solid var(--ux-line);}
+.ux-top h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px;}
+.ux-top .sp{flex:1;}
+.rt-btn.on{background:#0f172a;border-color:#0f172a;color:#fff;}
+.ux-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));background:#fff;border:1px solid var(--ux-line);border-radius:12px;margin-bottom:16px;overflow:hidden;}
+.ux-kpi{padding:12px 18px;border-right:1px solid var(--ux-line2);min-width:0;}
+.ux-kpi:last-child{border-right:0;}
+.ux-kpi .l{font-size:11.5px;color:var(--text3);font-weight:500;}
+.ux-kpi .v{font-size:21px;font-weight:700;letter-spacing:-.6px;margin-top:3px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ux-kpi .v.ux-mono{font-family:var(--mono);font-size:16px;letter-spacing:-.3px;padding:3px 0;}
+.ux-kpi .s{font-size:11.5px;margin-top:1px;color:var(--text3);}
+.ux-wh{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 3px;font-size:12px;font-weight:700;min-height:24px;}
+.ux-wh:empty::before{content:'—';font-size:21px;font-weight:700;color:var(--text3);}
+#wh-health[style*="none"]{display:flex!important;}
+/* Amazon durum satırı + terminal */
+#amazon-status{border-radius:12px;padding:10px 16px;margin-bottom:16px;box-shadow:none;border:1px solid var(--ux-line);gap:12px;}
+#amazon-status:hover{box-shadow:none;border-color:var(--ux-line);}
+.az-icon{width:32px;height:32px;border-radius:8px;font-size:16px;}
+.az-label{font-size:11px;letter-spacing:.7px;margin-bottom:1px;}
+.az-detail{font-size:13px;}
+.az-badge{padding:3px 9px;font-size:10.5px;letter-spacing:.6px;}
+#amazon-log-panel{border-radius:12px;margin-bottom:16px;}
+/* komut paneli: başlık butonundan açılan kart */
+#cmd-panel{border-radius:12px;background:#fff;border:1px solid var(--ux-line);box-shadow:none;backdrop-filter:none;margin-bottom:16px;}
+#cmd-panel:not(:has(#cmd-panel-body.open)){display:none;}
+#cmd-panel-header{padding:12px 18px;background:#fff;}
+#cmd-panel-header:hover{background:#fafbfd;}
+.cmd-panel-icon{width:32px;height:32px;border-radius:8px;font-size:15px;box-shadow:none;}
+.cmd-panel-title{font-size:14px;}
+.cmd-btn{border-radius:8px;padding:8px 13px;font-size:12.5px;font-weight:600;}
+.cmd-btn:hover{transform:none;box-shadow:none;}
+/* mağaza kartları */
+#stores-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px;}
+.store-card{background:#fff;border:1px solid var(--ux-line);border-radius:12px;padding:12px 14px;box-shadow:none;backdrop-filter:none;}
+.store-card:hover{transform:none;box-shadow:0 4px 14px rgba(15,23,42,.06);border-color:#d6dbe6;}
+.store-card::before{height:3px;}
+.store-card.active{background:#fff;border-color:#c7d2fe;box-shadow:0 0 0 3px var(--ux-acc2);}
+.store-card.active::before{background:var(--ux-acc);}
+.store-name{font-size:13.5px;margin-bottom:1px;}
+.store-mkt{font-size:11px;margin-bottom:10px;}
+.store-counts{gap:6px;}
+.sc{background:#f8fafc;border-color:var(--ux-line2);border-radius:8px;padding:7px 4px;}
+.sc-num{font-size:17px;margin-bottom:3px;font-weight:700;}
+.sc-label{font-size:9.5px;font-weight:600;letter-spacing:.3px;}
+/* sipariş tablosu */
+#orders-panel{background:#fff;border:1px solid var(--ux-line);border-radius:12px;box-shadow:none;backdrop-filter:none;}
+#orders-header{padding:12px 18px;background:#fff;}
+#orders-title{font-size:15px;}
+.filter-scroll{padding:0 18px;gap:18px;background:#fff;}
+.ftab{padding:10px 0;border-radius:0;border:0;border-bottom:2px solid transparent;font-size:12.5px;color:var(--text3);background:none;}
+.ftab:hover{background:none;color:var(--text);}
+.ftab.active{background:none;color:var(--text);border-color:var(--ux-acc);box-shadow:none;}
+thead th{padding:9px 16px;font-size:11px;font-weight:600;letter-spacing:.6px;background:#fafbfd;border-bottom:1px solid var(--ux-line);}
+tbody tr{border-bottom:1px solid var(--ux-line2);}
+tbody tr:hover{background:#fafbff;}
+td{padding:11px 16px;}
+.sid-cell{font-size:12.5px;font-weight:600;white-space:nowrap;}
+.product-cell{font-size:13px;}
+.state-badge{padding:3px 9px;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;border:0;}
+.state-badge::before{box-shadow:none;}
+.act-btn{border-radius:8px;padding:6px 11px;font-weight:600;}
+.act-btn:hover{transform:none;box-shadow:none;}
+/* sipariş detayı: masaüstünde sağdan açılan panel */
+@media (min-width:768px){
+  #modal-overlay{align-items:stretch;justify-content:flex-end;background:rgba(15,23,42,.25);backdrop-filter:none;-webkit-backdrop-filter:none;}
+  #modal{width:min(560px,100%);max-height:none;height:100%;border-radius:0;border:0;border-left:1px solid var(--ux-line);box-shadow:-12px 0 40px rgba(15,23,42,.14);animation:uxSlideIn .2s ease;}
+  .modal-drag{display:none;}
+}
+@keyframes uxSlideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+/* yerleşim: menü solda, ekranlar sağında */
+@media (min-width:761px){
+  body{padding-left:var(--sbw);}
+  #profit-view,#msg-view,#search-view{left:var(--sbw)!important;top:0!important;}
+  #returns-view{left:var(--sbw);}
+}
+@media (max-width:1700px) and (min-width:761px){
+  #returns-view .rt-app{grid-template-columns:minmax(0,1fr) 420px;}
+  #returns-view .rt-app.nodet{grid-template-columns:minmax(0,1fr) 0;}
+  #returns-view .rt-sb{position:fixed;top:0;left:var(--sbw);bottom:0;width:250px;z-index:9;transform:translateX(-110%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:12px 0 40px rgba(15,23,42,.12);}
+  #returns-view .rt-app.sbopen .rt-sb{transform:none;visibility:visible;}
+  #returns-view .rt-app.sbopen .rt-scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.2);z-index:8;}
+  #returns-view .rt-btn.rt-menu-btn{display:inline-flex;}
+}
+@media (max-width:1280px) and (min-width:1101px){
+  #returns-view .rt-app{grid-template-columns:minmax(0,1fr) 380px;}
+}
+@media (max-width:1100px) and (min-width:761px){
+  #returns-view .rt-app,#returns-view .rt-app.nodet{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:760px){
+  .app-sb{transform:translateX(-105%);transition:transform .2s;width:264px;z-index:96;}
+  body.sbopen .app-sb{transform:none;}
+  body.sbopen .app-scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:95;}
+  #app-mtop{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;z-index:66;height:calc(52px + var(--safe-top));padding:var(--safe-top) 12px 0;background:#fff;border-bottom:1px solid var(--ux-line);}
+  #app-mtop .t{font-weight:800;font-size:16px;letter-spacing:-.3px;}
+  body{padding-top:calc(52px + var(--safe-top));}
+  #profit-view,#msg-view,#search-view,#returns-view{top:calc(52px + var(--safe-top))!important;}
+  #returns-view{top:calc(52px + var(--safe-top));}
+  #returns-view .rt-app,#returns-view .rt-app.nodet{grid-template-columns:minmax(0,1fr);}
+  #returns-view .rt-top2,#returns-view .rt-dh,#returns-view .rt-sb{padding-top:10px;}
+  #main{padding:0 12px calc(28px + var(--safe-bot));}
+  .ux-top{display:none;}
+  #main{padding-top:12px;}
+  .ux-mact{display:flex;gap:6px;}
+  body:not([data-view="orders"]) .ux-mact{display:none;}
+  .ux-kpis{grid-template-columns:1fr 1fr;}
+  .ux-kpi:nth-child(2){border-right:0;}
+  .ux-kpi:nth-child(3){grid-column:1 / -1;border-top:1px solid var(--ux-line2);}
+  .ux-kpi .s{display:none;}
+  #stores-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;}
+  .store-card{scroll-snap-align:start;}
+  .sc{padding:7px 2px;}
+  .sc-label{font-size:9px;letter-spacing:0;}
+  .ux-kpi{padding:9px 12px;}
+  .ux-kpi .v{font-size:18px;}
+  tbody tr{background:#fff;border:1px solid var(--ux-line);border-radius:12px;box-shadow:none;backdrop-filter:none;}
+  tbody tr:last-child{border-bottom:1px solid var(--ux-line);}
+  #orders-panel{background:transparent;border:0;}
+  #orders-header{background:transparent;padding:4px 2px 8px;}
+  .filter-scroll{background:transparent;padding:0 2px;}
+  tr.row-cancelreq td:first-child{box-shadow:none;}
+  tbody tr.row-cancelreq{border-left:4px solid var(--red);}
+}
+
+/* ortak ekran gövdesi (Kâr / Mesajlar / Ara) */
+.ux-view{background:#f6f7fb;}
+.ux-view .ux-top{margin:0;}
+.ux-body{padding:18px 24px calc(28px + var(--safe-bot));}
+.ux-card{background:#fff;border:1px solid var(--ux-line);border-radius:12px;overflow:hidden;}
+.ux-tabs{display:flex;gap:18px;padding:0 18px;border-bottom:1px solid var(--ux-line);overflow-x:auto;scrollbar-width:none;}
+.ux-tabs>button{padding:10px 0!important;font:600 12.5px var(--sans)!important;color:var(--text3)!important;border:0!important;border-bottom:2px solid transparent!important;background:none!important;border-radius:0!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;}
+.ux-tabs>button.active,.ux-tabs>button.on{color:var(--text)!important;border-bottom-color:var(--ux-acc)!important;}
+.ux-seg{display:inline-flex;background:#f1f5f9;border-radius:9px;padding:3px;gap:2px;overflow-x:auto;max-width:100%;scrollbar-width:none;}
+.ux-seg .profit-period-btn{border:0;background:none;padding:6px 11px;border-radius:7px;font:600 12.5px var(--sans);color:var(--text3);box-shadow:none;white-space:nowrap;}
+.ux-seg .profit-period-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.12);}
+.ux-gridhead{background:#fafbfd;border-bottom:1px solid var(--ux-line);font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.4px;text-transform:uppercase;}
+.ux-gridrow{border-bottom:1px solid var(--ux-line2);background:#fff;}
+.ux-gridrow:hover{background:#fafbff;}
+.ux-gridrow:last-child{border-bottom:0;}
+.ux-oid{font:600 12.5px var(--mono);color:var(--text);}
+.ux-sub{font-size:11.5px;color:var(--text3);margin-top:2px;}
+.pf-row{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(150px,1fr) minmax(170px,1.2fr) 110px 120px;gap:12px;align-items:center;padding:10px 18px;}
+.pf-row .r{text-align:right;}
+#profit-view .ux-kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));}
+@media (max-width:760px){
+  .ux-view .ux-top{display:flex;flex-wrap:wrap;padding:8px 12px;position:sticky;}
+  .ux-view .ux-top>div:first-child{display:none;}
+  .ux-view .ux-top .sp{display:none;}
+  .ux-body{padding:12px 12px calc(24px + var(--safe-bot));}
+  .ux-gridhead.pf-row{display:none;}
+  .pf-row{grid-template-columns:1fr auto;gap:4px 10px;padding:10px 12px;}
+  .pf-row>div:nth-child(2){grid-column:1;grid-row:2;}
+  .pf-row>div:nth-child(3){grid-column:1 / -1;}
+  .pf-row>div:nth-child(4){grid-column:2;grid-row:1;}
+  .pf-row>div:nth-child(5){grid-column:2;grid-row:2;}
+  #profit-view .ux-kpis{grid-template-columns:1fr 1fr;}
+  #profit-view .ux-kpi{border-bottom:1px solid var(--ux-line2);}
+}
+
+/* Mesajlar */
+#msg-search{flex:0 1 260px;}
+.msg-autobar:empty{display:none;}
+.msg-autobar{padding:8px 24px 0;}
+.msg-filter{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:0 24px;background:#fff;border-bottom:1px solid var(--ux-line);}
+.msg-filter .profit-period-btn{padding:10px 0;font:600 12.5px var(--sans);color:var(--text3);border:0;border-bottom:2px solid transparent;background:none;border-radius:0;box-shadow:none;white-space:nowrap;}
+.msg-filter .profit-period-btn.active{color:var(--text);border-bottom-color:var(--ux-acc);}
+.msg-filter .cmd-btn{padding:5px 10px;font-size:12px;margin:6px 0;}
+.msg-split{padding:14px 24px calc(24px + var(--safe-bot));}
+.msg-detail{display:none;}
+@media (min-width:1101px){
+  #msg-view{display:none;flex-direction:column;overflow:hidden!important;}
+  #msg-view[style*="block"]{display:flex!important;}
+  .msg-split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);padding:0;}
+  .msg-listwrap{overflow-y:auto;border-right:1px solid var(--ux-line);background:#fff;}
+  .msg-detail{display:block;overflow-y:auto;background:#fff;padding:0 0 24px;}
+  #msg-list .msg-card{border:0!important;border-radius:0!important;margin:0!important;box-shadow:none!important;border-bottom:1px solid var(--ux-line2)!important;}
+  #msg-list .msg-card:hover{background:#fafbff!important;}
+  #msg-list .msg-card.sel{background:#f5f7ff!important;box-shadow:inset 3px 0 0 var(--ux-acc)!important;}
+  #msg-list .msg-caret{display:none;}
+  #msg-list .msg-head>div:first-child>div>div:last-child{max-width:260px!important;}
+  .msg-dhead{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--ux-line);padding:16px 22px!important;cursor:default!important;}
+  .msg-dhead .msg-caret{display:none;}
+  .msg-dhead>div:first-child>div>div:last-child{max-width:none!important;white-space:normal!important;}
+  .msg-detail>[id^="msg-body-"]{padding:16px 22px!important;max-width:860px;}
+}
+@media (max-width:760px){
+  #msg-search{flex:1 1 100%;order:3;}
+  .msg-filter{padding:0 12px;gap:12px;}
+  .msg-split{padding:12px;}
+  .msg-autobar{padding:8px 12px 0;}
+}
+
+/* Sipariş Ara */
+#search-view{background:#f6f7fb;}
+#search-view .search-inner{max-width:900px;margin:0;padding:18px 24px calc(24px + var(--safe-bot));}
+.search-input{border-radius:10px;border:1px solid var(--ux-line);box-shadow:none;font-size:14px;padding:11px 14px;}
+.search-input:focus{border-color:#a5b4fc;box-shadow:0 0 0 3px var(--ux-acc2);}
+.search-btn{border-radius:10px;background:var(--ux-acc);padding:10px 20px;}
+.search-card{border-radius:12px;border-color:var(--ux-line);box-shadow:none;}
+/* Mağaza takibi: menüden açılan tam sayfa */
+#sw-overlay.sw-page{z-index:62!important;background:#f6f7fb!important;backdrop-filter:none!important;padding:0!important;align-items:stretch!important;}
+.sw-page .sw-box{max-width:none!important;border-radius:0!important;box-shadow:none!important;background:#f6f7fb!important;padding:0 24px 24px!important;min-height:100%;}
+.sw-page .sw-head{position:sticky;top:0;z-index:5;margin:0 -24px;padding:12px 24px;padding-top:calc(12px + var(--safe-top));background:#fff;border-bottom:1px solid var(--ux-line);}
+.sw-page .sw-head .icon-btn{width:34px;height:34px;border-radius:8px;}
+.sw-page table thead tr{background:#fafbfd!important;}
+.sw-page table th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--ux-line);}
+.sw-page [style*="border-radius:12px"]{background:#fff;}
+/* Ayarlar */
+#config-overlay{background:rgba(15,23,42,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+#config-box{background:#fff;border:1px solid var(--ux-line);border-radius:14px;box-shadow:0 24px 64px rgba(15,23,42,.18);backdrop-filter:none;padding:28px 26px;}
+.cfg-logo-mark{width:44px;height:44px;border-radius:11px;font-size:19px;box-shadow:none;}
+.cfg-input{border-radius:9px;border-color:var(--ux-line);padding:11px 13px;font-size:13px;box-shadow:none;}
+.cfg-input:focus{border-color:#a5b4fc;box-shadow:0 0 0 3px var(--ux-acc2);}
+@media (min-width:761px){ #sw-overlay.sw-page{left:var(--sbw)!important;} }
+@media (max-width:760px){
+  #sw-overlay.sw-page{top:calc(52px + var(--safe-top))!important;}
+  .sw-page .sw-box{padding:0 12px 20px!important;}
+  .sw-page .sw-head{margin:0 -12px;padding:8px 12px;}
+  .sw-page .sw-head .rt-crumb{display:none;}
+  #search-view .search-inner{padding:12px;}
+}
 </style>
 </head>
-<body>
+<body data-view="orders">
 
 <!-- MAĞAZA TAKİBİ -->
-<div id="sw-overlay" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;" onclick="if(event.target===this)closeStoreWatch()">
-  <div style="background:var(--bg2,#fff);color:var(--text);width:100%;max-width:980px;border-radius:18px;box-shadow:0 20px 60px rgba(15,23,42,.25);padding:20px;display:flex;flex-direction:column;gap:14px;">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div style="font-size:18px;font-weight:800;flex:1;">🏪 Mağaza Takibi</div>
+<div id="sw-overlay" class="sw-page" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;" onclick="if(event.target===this)closeStoreWatch()">
+  <div class="sw-box" style="background:var(--bg2,#fff);color:var(--text);width:100%;max-width:980px;border-radius:18px;box-shadow:0 20px 60px rgba(15,23,42,.25);padding:20px;display:flex;flex-direction:column;gap:14px;">
+    <div class="sw-head" style="display:flex;align-items:center;gap:10px;">
+      <div style="flex:1;min-width:0"><div class="rt-crumb">Panel / Mağaza takibi</div><div style="font-size:18px;font-weight:800;">Mağaza takibi</div></div>
       <button class="icon-btn" onclick="swRefresh()" title="Yenile">↻</button>
       <button class="icon-btn" onclick="closeStoreWatch()" title="Kapat">✕</button>
     </div>
@@ -1288,94 +1545,53 @@ table.rt-t{width:100%;border-collapse:collapse;}
   </div>
 </div>
 
-<!-- TOPBAR -->
-<div id="topbar">
-  <div class="logo">
-    <div class="logo-icon">SF</div>
-    <div class="logo-text">Seller<span>Flash</span></div>
-  </div>
-  <div id="topbar-right">
-    <div class="conn-pill">
-      <div class="conn-dot" id="conn-dot"></div>
-      <span id="conn-label">Bağlanıyor</span>
+<!-- UYGULAMA MENÜSÜ (tüm ekranlar) -->
+<aside id="app-sb" class="app-sb">
+  <div class="rt-brand"><div class="rt-logo">S</div>SellerFlash</div>
+  <div class="rt-grp">Menü</div>
+  <button class="rt-nav on" data-v="orders" onclick="appGo('orders')"><span class="i">📦</span>Siparişler</button>
+  <button class="rt-nav" data-v="msg" onclick="appGo('msg')"><span class="i">✉️</span>Mesajlar<span class="c red" id="msg-badge" style="display:none"></span></button>
+  <button class="rt-nav" data-v="returns" onclick="appGo('returns')"><span class="i">↩️</span>İadeler<span class="c red" id="rt-badge" style="display:none"></span></button>
+  <button class="rt-nav" data-v="profit" onclick="appGo('profit')"><span class="i">💰</span>Kâr raporu</button>
+  <button class="rt-nav" data-v="search" onclick="appGo('search')"><span class="i">🔍</span>Sipariş ara</button>
+  <button class="rt-nav" data-v="watch" onclick="appGo('watch')"><span class="i">🏪</span>Mağaza takibi<span class="c grn" id="sw-badge" style="display:none"></span></button>
+  <div class="rt-grp">Sistem</div>
+  <button class="rt-nav" data-v="settings" onclick="appGo('settings')"><span class="i">⚙️</span>Ayarlar</button>
+  <div class="rt-sbfoot">
+    <div class="app-conn"><span class="conn-dot" id="conn-dot"></span><span id="conn-label">Bağlanıyor</span>
+      <button class="app-refresh" id="refresh-btn" onclick="refreshAll()" title="Yenile">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      </button>
     </div>
-    <button class="refresh-btn" id="refresh-btn" onclick="refreshAll()" title="Yenile">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
-        <path d="M21 3v5h-5"/>
-        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
-        <path d="M8 16H3v5"/>
-      </svg>
-    </button>
-    <button class="icon-btn" id="msg-back-btn" onclick="toggleMsgPanel()" title="Geri Dön" style="display:none;background:rgba(37,99,235,0.12);border-color:rgba(37,99,235,0.3);color:#2563eb;font-size:16px;font-weight:700;">
-      ←
-    </button>
-    <button class="icon-btn" id="msg-tab-btn" onclick="toggleMsgPanel()" title="Müşteri Mesajları" style="position:relative;">
-      ✉️
-      <span id="msg-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;"></span>
-    </button>
-    <button class="icon-btn" id="profit-back-btn" onclick="toggleProfitPanel()" title="Geri Dön" style="display:none;background:rgba(255,123,0,0.12);border-color:rgba(255,123,0,0.3);color:var(--sf-orange);font-size:16px;font-weight:700;">
-      ←
-    </button>
-    <button class="icon-btn" id="profit-tab-btn" onclick="toggleProfitPanel()" title="Kâr Raporu" style="position:relative;">
-      💰
-    </button>
-    <button class="icon-btn" id="rt-back-btn" onclick="toggleReturnsPanel()" title="Geri Dön" style="display:none;background:rgba(219,39,119,0.12);border-color:rgba(219,39,119,0.3);color:#db2777;font-size:16px;font-weight:700;">
-      ←
-    </button>
-    <button class="icon-btn" id="rt-tab-btn" onclick="toggleReturnsPanel()" title="İadeler" style="position:relative;">
-      ↩️
-      <span id="rt-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e11d48;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;"></span>
-    </button>
-    <button class="icon-btn" id="search-back-btn" onclick="toggleSearchPanel()" title="Geri Dön" style="display:none;background:rgba(2,132,199,0.12);border-color:rgba(2,132,199,0.3);color:var(--seller-blue);font-size:16px;font-weight:700;">
-      ←
-    </button>
-    <button class="icon-btn" id="sw-tab-btn" onclick="openStoreWatch()" title="Mağaza Takibi" style="position:relative;">
-      🏪
-      <span id="sw-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#16a34a;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;"></span>
-    </button>
-    <button class="icon-btn" id="search-tab-btn" onclick="toggleSearchPanel()" title="Sipariş Ara" style="position:relative;">
-      🔍
-    </button>
-    <button class="icon-btn" id="settings-btn" onclick="openSettings()" title="Ayarlar">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-    </button>
   </div>
-</div>
-
-<!-- STATS BAR -->
-<div id="stats-bar">
-  <div id="wh-health" title="Depo sağlık durumu & kuyruklar" style="display:flex;gap:6px;align-items:center;flex-shrink:0;font-size:12px;font-weight:700"></div>
-  <div class="stat-chip">
-    <span class="stat-chip-label">⏱ Bekleyen</span>
-    <span class="stat-chip-val orange" id="stat-pending">—</span>
-  </div>
-  <div class="stat-chip">
-    <span class="stat-chip-label">🛒 Amazon</span>
-    <span class="stat-chip-val accent" id="stat-amazon">—</span>
-  </div>
+</aside>
+<div class="app-scrim" onclick="document.body.classList.remove('sbopen')"></div>
+<div id="app-mtop">
+  <button class="rt-btn" onclick="document.body.classList.toggle('sbopen')" title="Menü">☰</button>
+  <div class="t" id="app-title">Siparişler</div>
+  <span style="flex:1"></span>
+  <span class="ux-mact"><button class="rt-btn" onclick="document.getElementById('amazon-log-panel').classList.toggle('visible')" title="Terminal">🖥</button><button class="rt-btn primary" onclick="toggleCmdPanel()">⚡ Komutlar</button></span>
 </div>
 
 <!-- MAIN -->
 <!-- KÂR RAPORU VIEW (ayrı sayfa) -->
-<div id="profit-view" style="display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;background:linear-gradient(135deg,#e6effa 0%,#f4f7fb 100%);overflow-y:auto;">
-  <div style="max-width:900px;margin:0 auto;padding:16px 16px calc(16px + var(--safe-bot));">
-    <!-- Özet Kartlar -->
-    <div id="profit-summary-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;"></div>
-    <!-- Dönem Filtreleri -->
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+<div id="profit-view" class="ux-view" style="display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;overflow-y:auto;">
+  <div class="ux-top">
+    <div style="min-width:0"><div class="rt-crumb">Panel / Kâr</div><h1>Kâr raporu</h1></div>
+    <span class="sp"></span>
+    <div class="ux-seg" id="profit-periods">
       <button class="profit-period-btn active" onclick="setProfitPeriod('today',this)">Bugün</button>
       <button class="profit-period-btn" onclick="setProfitPeriod('yesterday',this)">Dün</button>
-      <button class="profit-period-btn" onclick="setProfitPeriod('week',this)">Son 7 Gün</button>
-      <button class="profit-period-btn" onclick="setProfitPeriod('month',this)">Bu Ay</button>
-      <button class="profit-period-btn" onclick="setProfitPeriod('month30',this)">Son 30 Gün</button>
+      <button class="profit-period-btn" onclick="setProfitPeriod('week',this)">7 gün</button>
+      <button class="profit-period-btn" onclick="setProfitPeriod('month',this)">Bu ay</button>
+      <button class="profit-period-btn" onclick="setProfitPeriod('month30',this)">30 gün</button>
       <button class="profit-period-btn" onclick="setProfitPeriod('all',this)">Tümü</button>
-      <button class="profit-period-btn" id="profit-custom-btn" onclick="setProfitPeriod('custom',this)">📅 Tarih Seç</button>
+      <button class="profit-period-btn" id="profit-custom-btn" onclick="setProfitPeriod('custom',this)">📅 Tarih</button>
     </div>
-    <!-- Özel Tarih Aralığı (Takvim) -->
-    <div id="profit-custom-range" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 2px 10px rgba(15,23,42,0.04);">
+  </div>
+  <div class="ux-body">
+    <div class="ux-kpis" id="profit-summary-cards"></div>
+    <div id="profit-custom-range" style="display:none;margin:12px 0 0;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 2px 10px rgba(15,23,42,0.04);">
       <div style="display:flex;flex-direction:column;gap:3px;">
         <label style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;">Başlangıç</label>
         <input type="date" id="profit-date-from" style="font-family:var(--mono);font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text1);">
@@ -1386,35 +1602,32 @@ table.rt-t{width:100%;border-collapse:collapse;}
       </div>
       <button class="profit-period-btn active" style="align-self:flex-end;" onclick="applyProfitCustomRange()">Uygula</button>
     </div>
-    <!-- Mağaza Filtresi -->
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" id="profit-mkt-filter"></div>
-    <!-- Liste -->
-    <div style="background:var(--bg1);border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(15,23,42,0.05);">
-      <div style="display:grid;grid-template-columns:1fr auto auto;background:var(--bg2);border-bottom:2px solid var(--border);padding:8px 14px;gap:8px;">
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);font-weight:700;">Sipariş · Mağaza · Tarih</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);font-weight:700;text-align:right;">Kâr</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);font-weight:700;text-align:right;">₺</span>
+    <div class="ux-card">
+      <div class="ux-tabs" id="profit-mkt-filter"></div>
+      <div class="ux-gridhead pf-row">
+        <span>Sipariş</span><span>Mağaza · tarih</span><span>Gerçek kâr (Amazon)</span><span class="r">Kâr</span><span class="r">₺</span>
       </div>
       <div id="profit-tbody"></div>
-      <div id="profit-empty" style="display:none;text-align:center;padding:32px;color:var(--text3);font-size:14px;">Bu dönem için kâr verisi bulunamadı.</div>
+      <div id="profit-empty" style="display:none;text-align:center;padding:40px;color:var(--text3);font-size:14px;">Bu dönem için kâr verisi bulunamadı.</div>
     </div>
   </div>
 </div>
 
-<div id="msg-view" style="display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;background:linear-gradient(135deg,#eef2ff 0%,#f4f7fb 100%);overflow-y:auto;">
-  <div style="max-width:780px;margin:0 auto;padding:16px 16px calc(16px + var(--safe-bot));">
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
-      <button class="cmd-btn" onclick="scanMessages(this)" style="background:#2563eb;color:#fff;">🔄 Mesajları Tara</button>
-      <div id="msg-filter" style="display:flex;gap:6px;flex-wrap:wrap;flex:1;"></div>
+<div id="msg-view" class="ux-view" style="display:none;position:fixed;left:0;right:0;bottom:0;top:calc(70px + var(--safe-top));z-index:49;overflow-y:auto;">
+  <div class="ux-top">
+    <div style="min-width:0"><div class="rt-crumb">Panel / Mesajlar</div><h1>Müşteri mesajları</h1></div>
+    <span class="sp"></span>
+    <input id="msg-search" class="rt-search" type="text" placeholder="🔎 Order ID ile ara…" autocomplete="off" autocorrect="off" autocapitalize="off" oninput="setMsgSearch(this.value)">
+    <button class="rt-btn primary" onclick="scanMessages(this)">🔄 Mesajları tara</button>
+  </div>
+  <div id="msg-auto-bar" class="msg-autobar"></div>
+  <div id="msg-filter" class="msg-filter"></div>
+  <div class="msg-split">
+    <div class="msg-listwrap">
+      <div id="msg-list"></div>
+      <div id="msg-empty" style="display:none;text-align:center;padding:40px 16px;color:var(--text3);font-size:14px;">Bekleyen mesaj yok. "Mesajları Tara" ile kontrol et.</div>
     </div>
-    <div id="msg-auto-bar" style="margin-bottom:12px;"></div>
-    <div style="margin-bottom:12px;">
-      <input id="msg-search" type="text" placeholder="🔎 Order ID ile mesaj ara..." autocomplete="off" autocorrect="off" autocapitalize="off"
-             oninput="setMsgSearch(this.value)"
-             style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg1);color:var(--text);">
-    </div>
-    <div id="msg-list"></div>
-    <div id="msg-empty" style="display:none;text-align:center;padding:40px 16px;color:var(--text3);font-size:14px;">Bekleyen mesaj yok. "Mesajları Tara" ile kontrol et.</div>
+    <div id="msg-detail" class="msg-detail"></div>
   </div>
 </div>
 
@@ -1425,7 +1638,7 @@ table.rt-t{width:100%;border-collapse:collapse;}
     <div class="rt-scrim" onclick="rtCloseOverlays()"></div>
     <main class="rt-main2">
       <div class="rt-top2">
-        <button class="rt-btn rt-menu-btn" onclick="document.getElementById('rt-app').classList.toggle('sbopen')" title="Menü">☰</button>
+        <button class="rt-btn rt-menu-btn" onclick="document.getElementById('rt-app').classList.toggle('sbopen')" title="Görünümler ve mağazalar">▤ Görünüm</button>
         <div style="min-width:0"><div class="rt-crumb">İadeler / Görünüm</div><h1 id="rt-title">Tüm iadeler</h1></div>
         <span class="sp"></span>
         <span class="rt-crumb" id="rt-meta"></span>
@@ -1513,7 +1726,11 @@ table.rt-t{width:100%;border-collapse:collapse;}
 </div>
 
 <!-- SİPARİŞ ARAMA VIEW -->
-<div id="search-view">
+<div id="search-view" class="ux-view">
+  <div class="ux-top">
+    <div style="min-width:0"><div class="rt-crumb">Panel / Ara</div><h1>Sipariş ara</h1></div>
+    <span class="sp"></span>
+  </div>
   <div class="search-inner">
     <div class="search-bar">
       <input class="search-input" id="search-input" type="text" placeholder="Sipariş No, Takip No, ASIN, Buyer Order ID..." autocomplete="off" autocorrect="off" autocapitalize="off" onkeydown="if(event.key==='Enter')runSearch()">
@@ -1525,6 +1742,17 @@ table.rt-t{width:100%;border-collapse:collapse;}
 </div>
 
 <div id="main">
+  <div class="ux-top">
+    <div style="min-width:0"><div class="rt-crumb">Panel / Siparişler</div><h1>Siparişler</h1></div>
+    <span class="sp"></span>
+    <button class="rt-btn" onclick="document.getElementById('amazon-log-panel').classList.toggle('visible')">🖥 Terminal</button>
+    <button class="rt-btn primary" id="ux-cmd-btn" onclick="toggleCmdPanel()">⚡ Komutlar</button>
+  </div>
+  <div class="ux-kpis">
+    <div class="ux-kpi"><div class="l">Bekleyen sipariş</div><div class="v" style="color:#ea580c" id="stat-pending">—</div><div class="s">fiyat / depo / Amazon aşamasında</div></div>
+    <div class="ux-kpi"><div class="l">Amazon'da işlenen</div><div class="v ux-mono" id="stat-amazon">—</div><div class="s">şu an satın alınan sipariş</div></div>
+    <div class="ux-kpi"><div class="l">Depo sağlığı</div><div id="wh-health" class="ux-wh"></div><div class="s">depo bağlantıları · kuyruk</div></div>
+  </div>
   <!-- Amazon Log Terminal -->
   <div id="amazon-log-panel">
     <div class="az-log-header">
@@ -2874,6 +3102,38 @@ async function doSkip(sid, mktId) {
   return doDelete(sid, mktId);
 }
 
+// ─── Ortak sol menü: ekranlar arası geçiş ─────────────────────────────────────
+function appCurrent() {
+  if (typeof _swOpen !== 'undefined' && _swOpen) return 'watch';
+  return appView();
+}
+function appView() {
+  return (typeof _msgPanelOpen !== 'undefined' && _msgPanelOpen) ? 'msg'
+    : (typeof _profitPanelOpen !== 'undefined' && _profitPanelOpen) ? 'profit'
+    : (typeof _searchPanelOpen !== 'undefined' && _searchPanelOpen) ? 'search'
+    : (typeof _rtPanelOpen !== 'undefined' && _rtPanelOpen) ? 'returns' : 'orders';
+}
+const APP_TOGGLE = { msg: () => toggleMsgPanel(), profit: () => toggleProfitPanel(), search: () => toggleSearchPanel(), returns: () => toggleReturnsPanel() };
+const APP_TITLE = { watch: 'Mağaza takibi', orders: 'Siparişler', msg: 'Mesajlar', profit: 'Kâr raporu', search: 'Sipariş ara', returns: 'İadeler' };
+function appGo(v) {
+  document.body.classList.remove('sbopen');
+  if (v === 'settings') { openSettings(); return; }
+  if (typeof _swOpen !== 'undefined' && _swOpen && v !== 'watch') closeStoreWatch();
+  if (v === 'watch') { openStoreWatch(); appSync(); return; }
+  const cur = appView();
+  if (cur === v) return;
+  if (cur !== 'orders') APP_TOGGLE[cur]();
+  if (v !== 'orders') APP_TOGGLE[v]();
+  window.scrollTo(0, 0);
+  appSync();
+}
+function appSync() {
+  const cur = appCurrent();
+  document.querySelectorAll('#app-sb .rt-nav[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === cur));
+  const t = document.getElementById('app-title'); if (t) t.textContent = APP_TITLE[cur] || '';
+  document.body.dataset.view = cur;
+}
+
 // ─── UTIL ─────────────────────────────────────────────────────────────────────
 function setConnState(state) {
   const dot   = document.getElementById('conn-dot');
@@ -2941,6 +3201,7 @@ function toggleCmdPanel() {
   body.className    = _cmdPanelOpen ? 'open' : '';
   header.className  = _cmdPanelOpen ? 'open' : '';
   chevron.className = 'cmd-panel-chevron' + (_cmdPanelOpen ? ' open' : '');
+  document.getElementById('ux-cmd-btn')?.classList.toggle('on', _cmdPanelOpen);
   if (_cmdPanelOpen) renderCmdMktTabs();
 }
 
@@ -3519,14 +3780,9 @@ function toggleMsgPanel() {
   if (_msgPanelOpen && _rtPanelOpen) toggleReturnsPanel();
   const view    = document.getElementById('msg-view');
   const main    = document.getElementById('main');
-  const btn     = document.getElementById('msg-tab-btn');
-  const backBtn = document.getElementById('msg-back-btn');
-  const logoText= document.querySelector('.logo-text');
   view.style.display    = _msgPanelOpen ? 'block' : 'none';
   main.style.display    = _msgPanelOpen ? 'none'  : '';
-  btn.style.display     = _msgPanelOpen ? 'none'  : '';
-  backBtn.style.display = _msgPanelOpen ? 'flex'  : 'none';
-  if (logoText) logoText.innerHTML = _msgPanelOpen ? 'Müşteri <span>Mesajları</span>' : 'Seller<span>Flash</span>';
+  appSync();
   if (_msgPanelOpen) { loadMsgQueues().then(renderMsgPanel); loadAutoCfg(); }
 }
 
@@ -3572,7 +3828,40 @@ const REPLY_TEMPLATES = {
 };
 
 const _msgOpenIds = new Set();
+// Geniş ekranda: solda liste, sağda seçili mesaj (kartın gövdesi sağ panele taşınır, yazılan metin korunur)
+let _msgSel = null;
+const msgWide = () => window.innerWidth > 1100;
+function msgSelect(mktId, id) {
+  const det = document.getElementById('msg-detail');
+  if (!det) return;
+  const prev = det.querySelector('[id^="msg-body-"]');
+  if (prev) { const card = document.getElementById('msg-card-' + prev.id.slice(9)); if (card) { prev.style.display = 'none'; card.appendChild(prev); } }
+  det.innerHTML = '';
+  _msgSel = mktId + ':' + id;
+  document.querySelectorAll('#msg-list .msg-card.sel').forEach(e => e.classList.remove('sel'));
+  const card = document.getElementById(`msg-card-${mktId}-${id}`);
+  const body = document.getElementById(`msg-body-${mktId}-${id}`);
+  if (!card || !body) { det.innerHTML = '<div class="rt-dp-empty">Bir mesaj seç.</div>'; return; }
+  card.classList.add('sel');
+  const head = card.querySelector('.msg-head').cloneNode(true);
+  head.removeAttribute('onclick'); head.classList.add('msg-dhead');
+  head.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  det.appendChild(head);
+  body.style.display = 'block';
+  det.appendChild(body);
+  det.scrollTop = 0;
+}
+function msgSyncDetail(rows) {
+  const det = document.getElementById('msg-detail');
+  if (!det) return;
+  if (!msgWide()) { det.innerHTML = ''; return; }
+  const keep = _msgSel && rows.find(r => r.mktId + ':' + r.id === _msgSel);
+  const r = keep || rows[0];
+  if (r) msgSelect(r.mktId, r.id); else det.innerHTML = '';
+}
+window.addEventListener('resize', () => { if (typeof _msgPanelOpen !== 'undefined' && _msgPanelOpen && (msgWide() !== window._msgWasWide)) { window._msgWasWide = msgWide(); renderMsgPanel(); } });
 function toggleMsgCard(mktId, id) {
+  if (msgWide()) { msgSelect(mktId, id); return; }
   const key = mktId + ':' + id;
   const body = document.getElementById(`msg-body-${mktId}-${id}`);
   const car  = document.getElementById(`msg-caret-${mktId}-${id}`);
@@ -3669,6 +3958,7 @@ function renderMsgPanel() {
       ? 'Bu order id ile mesaj bulunamadı.'
       : 'Bekleyen mesaj yok. "Mesajları Tara" ile kontrol et.';
     empty.style.display = 'block';
+    const det = document.getElementById('msg-detail'); if (det) det.innerHTML = '';
     return;
   }
   empty.style.display = 'none';
@@ -3691,10 +3981,10 @@ function renderMsgPanel() {
       `<button class="cmd-btn" style="background:var(--bg2);color:var(--text2);padding:3px 8px;font-size:11px;" onclick="useTemplate('${r.mktId}','${r.id}','${k}')">${t.label}</button>`).join('');
 
     return `
-    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,0.04);overflow:hidden;">
-      <div onclick="toggleMsgCard('${r.mktId}','${r.id}')" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 14px;cursor:pointer;">
+    <div class="msg-card${_msgSel === r.mktId + ':' + r.id ? ' sel' : ''}" id="msg-card-${r.mktId}-${r.id}" style="background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,0.04);overflow:hidden;">
+      <div class="msg-head" onclick="toggleMsgCard('${r.mktId}','${r.id}')" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 14px;cursor:pointer;">
         <div style="display:flex;gap:8px;min-width:0;">
-          <span id="msg-caret-${r.mktId}-${r.id}" style="font-size:12px;color:var(--text3);margin-top:2px;">${open ? '▼' : '▶'}</span>
+          <span class="msg-caret" id="msg-caret-${r.mktId}-${r.id}" style="font-size:12px;color:var(--text3);margin-top:2px;">${open ? '▼' : '▶'}</span>
           <div style="min-width:0;">
             <span style="font-size:13px;font-weight:700;color:var(--text);">${analyzed && r.riskLevel === 'high' ? '🔴 ' : ''}${_msgEsc(r.customerName)}</span>
             <div style="font-size:11px;color:var(--text3);">${_msgEsc(r.amazonOrderId || r.sellerOrderId || '')} · ${_msgEsc(r.mktId)} ${r.countryCode ? '· '+_msgEsc(r.countryCode) : ''}</div>
@@ -3738,6 +4028,7 @@ function renderMsgPanel() {
       </div>
     </div>`;
   }).join('');
+  msgSyncDetail(rows);
 }
 
 function setMsgFilter(f, btn) {
@@ -4130,14 +4421,9 @@ function toggleProfitPanel() {
   if (_profitPanelOpen && _rtPanelOpen) toggleReturnsPanel();
   const view     = document.getElementById('profit-view');
   const main     = document.getElementById('main');
-  const btn      = document.getElementById('profit-tab-btn');
-  const backBtn  = document.getElementById('profit-back-btn');
-  const logoText = document.querySelector('.logo-text');
   view.style.display     = _profitPanelOpen ? 'block' : 'none';
   main.style.display     = _profitPanelOpen ? 'none'  : '';
-  btn.style.display      = _profitPanelOpen ? 'none'  : '';
-  backBtn.style.display  = _profitPanelOpen ? 'flex'  : 'none';
-  if (logoText) logoText.innerHTML = _profitPanelOpen ? 'Kâr <span>Raporu</span>' : 'Seller<span>Flash</span>';
+  appSync();
   if (_profitPanelOpen) { renderProfitPanel(); loadAmzFin().then(renderProfitPanel).catch(() => {}); }
 }
 
@@ -4209,7 +4495,7 @@ function renderProfitPanel() {
   // Mağaza filtre butonları
   const mktFilterEl = document.getElementById('profit-mkt-filter');
   const mktIds = [...new Set(Object.values(db).map(o => o.mktId))].filter(Boolean);
-  mktFilterEl.innerHTML = `<button class="profit-mkt-btn${_profitMktFilter===null?' active':''}" onclick="_profitMktFilter=null;renderProfitPanel()">Tümü</button>`
+  mktFilterEl.innerHTML = `<button class="profit-mkt-btn${_profitMktFilter===null?' active':''}" onclick="_profitMktFilter=null;renderProfitPanel()">Tüm mağazalar</button>`
     + mktIds.map(m => { const sn = (window._dbAllOrders && Object.values(window._dbAllOrders).find(o=>o.mktId===m)?.storeName) || m; return `<button class="profit-mkt-btn${_profitMktFilter===m?' active':''}" onclick="_profitMktFilter='${m}';renderProfitPanel()">${sn}</button>`; }).join('');
 
   // Filtrele
@@ -4253,9 +4539,9 @@ let rows = Object.values(db).filter(o => {
     ...(pendN ? [{ label: 'Kargo bekleyen (Amazon)', val: pendN, isCount: true }] : []),
   ];
   summaryEl.innerHTML = summaryCards.map(c => `
-    <div class="profit-summary-card">
-      <div class="psc-label">${c.label}</div>
-      <div class="psc-val">${c.isCount ? c.val : c.isTRY ? fmtTRY(c.val) : fmtCur(c.val, c.cur)}</div>
+    <div class="ux-kpi">
+      <div class="l">${c.label}</div>
+      <div class="v" style="color:${c.isCount ? 'var(--text)' : (c.val < 0 ? 'var(--red)' : c.isTRY ? '#0f172a' : 'var(--seller-green)')}">${c.isCount ? c.val : c.isTRY ? fmtTRY(c.val) : fmtCur(c.val, c.cur)}</div>
     </div>`).join('');
 
   // Tablo
@@ -4274,20 +4560,16 @@ let rows = Object.values(db).filter(o => {
     const tryVal = p * dayRate;
     const curSym = cur==='AUD'?'A$':cur==='GBP'?'£':'€';
     const profitColor = p >= 0 ? 'var(--seller-green)' : 'var(--red)';
-    const bg = i % 2 === 0 ? 'var(--bg1)' : 'var(--bg2)';
-    return `<div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--border);background:${bg};">
-      <div>
-        <div style="font-family:var(--mono);font-size:11px;color:var(--seller-blue);line-height:1.3;">${o.sid||'—'}</div>
-        <div style="font-size:10px;color:var(--text3);margin-top:1px;">${o.storeName||o.mktId||'—'} · ${fmtDate(o.orderDate)}</div>
-        <div style="font-size:9px;color:var(--text3);margin-top:2px;font-family:var(--mono);">💱 ${fmtDate(o.orderDate)} kuru: 1${curSym} = ₺${fmtRate(dayRate)}</div>
-        ${(() => { const f = amzOf(o); if (!f) return '';
-          if (f.realProfit == null) return `<div style="font-size:10px;color:var(--text3);margin-top:2px;">🛰 ${f.pending ? 'Amazon: kargolanınca hesaplanacak' : 'Gerçek kâr hesaplanamadı (alış bilgisi yok)'}</div>`;
+    return `<div class="pf-row ux-gridrow">
+      <div><div class="ux-oid">${o.sid||'—'}</div><div class="ux-sub">💱 1${curSym} = ₺${fmtRate(dayRate)}</div></div>
+      <div><div style="font-weight:600;font-size:12.5px">${o.storeName||o.mktId||'—'}</div><div class="ux-sub">${fmtDate(o.orderDate)}</div></div>
+      <div style="font-size:12px">${(() => { const f = amzOf(o); if (!f) return '<span class="ux-sub">—</span>';
+          if (f.realProfit == null) return `<span class="ux-sub">${f.pending ? '⏳ kargolanınca hesaplanacak' : 'hesaplanamadı (alış yok)'}</span>`;
           const c = f.realProfit >= 0 ? 'var(--seller-green)' : 'var(--red)';
-          const tip = `Amazon net ${fmtCur(f.net,cur)} = satış ${fmtCur(f.sales,cur)}, ücret ${fmtCur(f.fees,cur)}, KDV/GST ${fmtCur(f.withheld,cur)}, promosyon ${fmtCur(f.promotions,cur)}, iade ${fmtCur(f.refunds,cur)} · alış ${fmtCur(f.purchaseLocal||0,cur)} · depo ${fmtCur(f.whCostLocal||0,cur)}`;
-          return `<div style="font-size:11px;margin-top:2px;" title="${tip}">🛰 Gerçek: <b style="color:${c};font-family:var(--mono)">${fmtCur(f.realProfit,cur)}</b> <span style="color:var(--text3);font-size:10px">(Amazon net ${fmtCur(f.net,cur)}${f.deferred ? ' · ertelenmiş' : ''})</span></div>`; })()}
-      </div>
-      <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:${profitColor};text-align:right;white-space:nowrap;">${fmtCur(p,cur)}</div>
-      <div style="font-family:var(--mono);font-size:12px;font-weight:600;color:#dc2626;text-align:right;white-space:nowrap;">${fmtTRY(tryVal)}</div>
+          const tip = `Amazon net ${fmtCur(f.net,cur)} = satış ${fmtCur(f.sales,cur)}, ücret ${fmtCur(f.fees,cur)}, KDV/GST ${fmtCur(f.withheld,cur)}, promosyon ${fmtCur(f.promotions,cur)}, iade ${fmtCur(f.refunds,cur)} · alış ${fmtCur(f.purchaseLocal||0,cur)}`;
+          return `<span title="${tip}"><b style="color:${c};font-family:var(--mono)">${fmtCur(f.realProfit,cur)}</b> <span class="ux-sub">net ${fmtCur(f.net,cur)}</span></span>`; })()}</div>
+      <div class="r" style="font-family:var(--mono);font-size:13px;font-weight:700;color:${profitColor};white-space:nowrap;">${fmtCur(p,cur)}</div>
+      <div class="r" style="font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--text2);white-space:nowrap;">${fmtTRY(tryVal)}</div>
     </div>`;
   }).join('');
 }
@@ -4302,14 +4584,9 @@ function toggleSearchPanel() {
   if (_searchPanelOpen && _rtPanelOpen) toggleReturnsPanel();
   const view    = document.getElementById('search-view');
   const main    = document.getElementById('main');
-  const btn     = document.getElementById('search-tab-btn');
-  const backBtn = document.getElementById('search-back-btn');
-  const logoText= document.querySelector('.logo-text');
   view.style.display    = _searchPanelOpen ? 'block' : 'none';
   main.style.display    = _searchPanelOpen ? 'none'  : '';
-  btn.style.display     = _searchPanelOpen ? 'none'  : '';
-  backBtn.style.display = _searchPanelOpen ? 'flex'  : 'none';
-  if (logoText) logoText.innerHTML = _searchPanelOpen ? 'Sipariş <span>Ara</span>' : 'Seller<span>Flash</span>';
+  appSync();
   if (_searchPanelOpen) {
     setTimeout(() => { const inp = document.getElementById('search-input'); if (inp) inp.focus(); }, 100);
   }
@@ -5038,14 +5315,9 @@ function toggleReturnsPanel() {
   if (_rtPanelOpen && typeof _searchPanelOpen !== 'undefined' && _searchPanelOpen) toggleSearchPanel();
   const view    = document.getElementById('returns-view');
   const main    = document.getElementById('main');
-  const btn     = document.getElementById('rt-tab-btn');
-  const backBtn = document.getElementById('rt-back-btn');
-  const logoText= document.querySelector('.logo-text');
   view.style.display    = _rtPanelOpen ? 'block' : 'none';
   main.style.display    = _rtPanelOpen ? 'none'  : '';
-  btn.style.display     = _rtPanelOpen ? 'none'  : '';
-  backBtn.style.display = _rtPanelOpen ? 'flex'  : 'none';
-  if (logoText) logoText.innerHTML = _rtPanelOpen ? '<span>İadeler</span>' : 'Seller<span>Flash</span>';
+  appSync();
   if (_rtPanelOpen) {
     if (!_rtFiltersLoaded) { _rtFiltersLoaded = true; rtLoadFilters(); }
     renderReturnsPanel();
@@ -5112,7 +5384,7 @@ function rtLoadFilters() {
 function rtSetFilter(name, val) {
   if (name === '_rtComRef') _rtComRef = val; else if (name === '_rtSellerRef') _rtSellerRef = val;
   else if (name === '_rtSort') _rtSort = val; else if (name === '_rtTab') _rtTab = val;
-  else if (name === '_rtMkt') _rtMkt = val || null; else if (name === '_rtStatus') _rtStatus = val;
+  else if (name === '_rtMkt') { _rtMkt = val || null; document.getElementById('rt-app')?.classList.remove('sbopen'); } else if (name === '_rtStatus') _rtStatus = val;
   rtSaveFilters(); renderReturnsPanel();
 }
 function rtSetWh(v) {
@@ -5189,9 +5461,7 @@ function rtSidebarHtml(all) {
   const metas = Object.values(_rtData).map(d => (d && d._meta) || {});
   const login = metas.some(m => m.loginRequired);
   const lastScan = Math.max(0, ...metas.map(m => m.lastScanAt || 0));
-  return `<div class="rt-brand"><div class="rt-logo">S</div>SellerFlash</div>
-    <button class="rt-nav" onclick="toggleReturnsPanel()">← Panele dön</button>
-    <div class="rt-grp">Görünümler</div>${views}
+  return `<div class="rt-grp" style="padding-top:4px">Görünümler</div>${views}
     <div class="rt-grp">Mağazalar</div>${stores}
     <div class="rt-sbfoot">
       <div>${login ? '<span class="rt-bad">●</span> Amazon oturumu düşmüş · <a href="#" onclick="openAmzRemoteLogin();return false">giriş yap</a>' : '<span class="rt-ok">●</span> Amazon oturumu açık'}</div>
@@ -5761,7 +6031,7 @@ function openStoreWatch() {
   if (!fm.options.length) fm.innerHTML = Object.entries(SW_MP).map(([mp, [f, cc]]) => `<option value="${mp}">${f} ${cc}</option>`).join('');
   swRefresh();
 }
-function closeStoreWatch() { _swOpen = false; clearTimeout(_swTimer); document.getElementById('sw-overlay').style.display = 'none'; }
+function closeStoreWatch() { _swOpen = false; clearTimeout(_swTimer); document.getElementById('sw-overlay').style.display = 'none'; if (typeof appSync === 'function') appSync(); }
 
 async function swRefresh() {
   clearTimeout(_swTimer);
