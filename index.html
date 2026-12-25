@@ -1446,6 +1446,51 @@ td{padding:11px 16px;}
   .sw-page .sw-head .rt-crumb{display:none;}
   #search-view .search-inner{padding:12px;}
 }
+
+/* İadeler — telefon */
+.rt-mchips,.rt-back{display:none;}
+@media (max-width:760px){
+  #returns-view .rt-btn.rt-menu-btn{display:none;}
+  #returns-view .rt-app.sbopen .rt-sb{transform:translateX(-105%);}
+  .rt-mchips{display:flex;flex-direction:column;gap:6px;padding:10px 0 2px;background:#fff;border-bottom:1px solid var(--rt-line2);}
+  .rt-chiprow{position:relative;display:flex;gap:6px;overflow-x:auto;padding:0 12px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .rt-chiprow::-webkit-scrollbar{display:none;}
+  .rt-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:1px solid var(--rt-line);border-radius:999px;background:#fff;color:var(--text2);font:600 12.5px var(--sans);white-space:nowrap;cursor:pointer;}
+  .rt-chip .d{width:7px;height:7px;border-radius:50%;}
+  .rt-chip .c{font-size:11px;color:var(--text3);background:#f1f5f9;border-radius:999px;padding:1px 7px;}
+  .rt-chip.on{background:var(--rt-acc2);border-color:#c7d2fe;color:#3730a3;}
+  .rt-chip.on .c{background:#e0e7ff;color:#3730a3;}
+  #returns-view .rt-bar{flex-wrap:wrap;overflow:visible;gap:6px;}
+  #returns-view .rt-bar .rt-search{flex:1 1 100%;min-width:0;}
+  #returns-view .rt-bar .rt-select{flex:1 1 calc(50% - 3px);min-width:0;max-width:none;font-size:12.5px;}
+  #returns-view .rt-bar .sp{display:none;}
+  #returns-view .rt-dp{top:calc(52px + var(--safe-top));width:100%;box-shadow:none;}
+  #returns-view .rt-main2{overflow-y:auto;-webkit-overflow-scrolling:touch;border-right:0;}
+  #returns-view .rt-main2 > *{flex-shrink:0;}
+  #returns-view .rt-tbl{flex:none;overflow:visible;min-height:auto;}
+  #returns-view .rt-top2{position:sticky;top:0;z-index:4;background:#fff;}
+  #returns-view .rt-foot2{position:sticky;bottom:0;z-index:4;background:#fff;}
+  #returns-view .rt-app:not(.nodet) .rt-scrim{display:none;}
+  #returns-view .rt-dh{padding:10px 16px 12px;}
+  #returns-view .rt-dh .x{display:none;}
+  .rt-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;height:34px;padding:0 12px;border:1px solid var(--rt-line);border-radius:9px;background:#fff;font:600 13px var(--sans);color:var(--text);cursor:pointer;}
+}
+
+/* İade notları */
+.rt-note-line{margin-top:4px;font-size:12px;color:#854d0e;background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:2px 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rt-note-line b{font-weight:700;}
+.rt-notesec{background:#fffdf5;}
+.rt-nat{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;}
+.rt-ncats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.rt-ncat{border:1px solid var(--rt-line);background:#fff;border-radius:999px;padding:4px 10px;font:600 12px var(--sans);color:var(--text2);cursor:pointer;}
+.rt-ncat.on{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
+.rt-npres{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.rt-npres:empty{display:none;}
+.rt-npre{border:1px dashed #d6d3d1;background:#fff;border-radius:6px;padding:3px 8px;font:500 11.5px var(--sans);color:var(--text2);cursor:pointer;}
+.rt-npre:hover{background:#fafaf9;}
+.rt-ntxt{width:100%;box-sizing:border-box;border:1px solid var(--rt-line);border-radius:8px;padding:8px 10px;font:13px var(--sans);resize:vertical;min-height:54px;}
+.rt-nact{display:flex;gap:6px;margin-top:8px;}
+@media (max-width:760px){ .rt-note-line{white-space:normal;} .rt-t td.c-prod{min-width:0;} }
 </style>
 </head>
 <body data-view="orders">
@@ -1535,7 +1580,7 @@ td{padding:11px 16px;}
     <div class="cfg-label">Supabase Anon Key</div>
     <input class="cfg-input" id="cfg-key" type="text" placeholder="eyJ... veya sb_publishable_..." autocomplete="new-password" spellcheck="false" autocorrect="off" autocapitalize="off">
     <div class="cfg-label">Marketplace ID'ler (virgülle)</div>
-    <input class="cfg-input" id="cfg-mkts" type="text" placeholder="78524,87709" value="78524,87709" autocomplete="off" autocorrect="off">
+    <input class="cfg-input" id="cfg-mkts" type="text" placeholder="130702,191308,216116" value="" autocomplete="off" autocorrect="off">
     <div class="cfg-label">Sunucu URL (Komut Paneli için)</div>
     <input class="cfg-input" id="cfg-server" type="url" placeholder="https://your-app.railway.app" autocomplete="off" autocorrect="off" autocapitalize="off">
     <div class="cfg-label">Sunucu API Key (Güvenlik)</div>
@@ -1657,6 +1702,7 @@ td{padding:11px 16px;}
       </div>
       <div class="rt-kpis" id="rt-cards"></div>
       <div id="rt-banner"></div>
+      <div class="rt-mchips" id="rt-mchips"></div>
       <div class="rt-bar">
         <input id="rt-search" class="rt-search" type="text" placeholder="🔎 Seller / Buyer ID, ASIN, takip no, RMA…" autocomplete="off" autocorrect="off" autocapitalize="off" oninput="_rtSearch=this.value;renderReturnsList()">
         <select class="rt-select" id="rt-f-com" onchange="rtSetFilter('_rtComRef',this.value)">
@@ -1882,7 +1928,10 @@ td{padding:11px 16px;}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
-let CFG = { url: '', key: '', mkts: ['78524', '87709'], serverUrl: '', apiKey: '' };
+let CFG = { url: '', key: '', mkts: [], serverUrl: '', apiKey: '' };
+// Kapatılan mağazalar (78524 New'ss Store, 87709 NewFTM): kayıtlı ayarda kalmış olsa da gösterilmez
+const REMOVED_MKT_IDS = new Set(['78524', '87709']);
+const _cleanMkts = m => (Array.isArray(m) ? m : []).map(x => String(x).trim()).filter(x => x && !REMOVED_MKT_IDS.has(x));
 let _allOrders    = [];
 let _activeFilter = 'all';
 let _activeMkt    = null;
@@ -1896,7 +1945,13 @@ let _amazonSkipSid = null;   // Atlama isteği gönderilmiş sipariş (sunucu i�
 function loadConfig() {
   const saved = localStorage.getItem('sf_cfg');
   if (saved) {
-    try { CFG = JSON.parse(saved); return true; }
+    try {
+      CFG = JSON.parse(saved);
+      const before = (CFG.mkts || []).length;
+      CFG.mkts = _cleanMkts(CFG.mkts);
+      if (CFG.mkts.length !== before) localStorage.setItem('sf_cfg', JSON.stringify(CFG));
+      return true;
+    }
     catch(e) {}
   }
   return false;
@@ -1905,7 +1960,7 @@ function loadConfig() {
 function saveConfig() {
   const url       = document.getElementById('cfg-url').value.trim().replace(/\/$/, '');
   const key       = document.getElementById('cfg-key').value.trim();
-  const mkts      = document.getElementById('cfg-mkts').value.split(',').map(s => s.trim()).filter(Boolean);
+  const mkts      = _cleanMkts(document.getElementById('cfg-mkts').value.split(','));
   const serverUrl = document.getElementById('cfg-server').value.trim().replace(/\/$/, '');
   const apiKey    = document.getElementById('cfg-apikey').value.trim();
   if (!url || !key) { showToast('URL ve Key zorunludur!', 'error'); return; }
@@ -2077,7 +2132,7 @@ async function fetchAllData(dirty = null) {
         total += profit;
         if (o.orderDate && o.orderDate >= todayStart.getTime()) todayTotal += profit;
       }
-      const currency = ['78524','216116','87709'].includes(String(mktId)) ? 'AUD' : String(mktId) === '191308' ? 'GBP' : 'EUR';
+      const currency = String(mktId) === '216116' ? 'AUD' : String(mktId) === '191308' ? 'GBP' : 'EUR';
       const rate = _rates[currency] || 1;
       _profitData[mktId] = { total, todayTotal, currency, totalTRY: total * rate, todayTotalTRY: todayTotal * rate };
     } catch(e) { _profitData[mktId] = { total:0, todayTotal:0, currency:'EUR', totalTRY:0, todayTotalTRY:0 }; }
@@ -2091,7 +2146,7 @@ async function fetchAllData(dirty = null) {
       const dbFull = dbCache[mktId] || {};
       for (const [sid, o] of Object.entries(dbFull)) {
         if (o.finalProfit !== undefined && o.finalProfit !== null) {
-          const currency = ['78524','216116','87709'].includes(String(mktId)) ? 'AUD' : String(mktId) === '191308' ? 'GBP' : 'EUR';
+          const currency = String(mktId) === '216116' ? 'AUD' : String(mktId) === '191308' ? 'GBP' : 'EUR';
           _dbAllOrders[sid] = { ...o, sid, mktId, currency, storeName: storeNames[mktId] || String(mktId) };
         }
       }
@@ -3117,6 +3172,7 @@ const APP_TOGGLE = { msg: () => toggleMsgPanel(), profit: () => toggleProfitPane
 const APP_TITLE = { watch: 'Mağaza takibi', orders: 'Siparişler', msg: 'Mesajlar', profit: 'Kâr raporu', search: 'Sipariş ara', returns: 'İadeler' };
 function appGo(v) {
   document.body.classList.remove('sbopen');
+  if (history.state && history.state.rtDetail) { try { history.replaceState(null, ''); } catch (_) {} _rtCloseDetailNow(); }
   if (v === 'settings') { openSettings(); return; }
   if (typeof _swOpen !== 'undefined' && _swOpen && v !== 'watch') closeStoreWatch();
   if (v === 'watch') { openStoreWatch(); appSync(); return; }
@@ -3176,6 +3232,15 @@ async function refreshAll(dirty = null) {
   }
   _isRefreshing = true;
   try {
+    // Kayıtlı mağaza listesi boşsa (ör. yalnız kapatılan mağazalar kayıtlıydı) ACCOUNTS'tan doldur
+    if (!(CFG.mkts || []).length) {
+      try {
+        const raw = await sbGet('ACCOUNTS');
+        const acc = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        CFG.mkts = _cleanMkts((Array.isArray(acc) ? acc : []).map(a => a.marketplaceId || a.marketPlaceId || a.id));
+        if (CFG.mkts.length) localStorage.setItem('sf_cfg', JSON.stringify(CFG));
+      } catch (_) {}
+    }
     await fetchAllData(dirty);
   } catch(e) {
     setConnState('error');
@@ -5269,6 +5334,20 @@ function rtTrackUrl(r) {
 
 // only: yalnızca bu mağazaların iadelerini yeniden indir (realtime); verilmezse hepsi.
 const _rtDirty = new Set(); // panel kapalıyken değişen RETURNS_ mağazaları
+// İade notları: neden .com iadesi açılmadı / neden Cosity kaydı yapılmadı vb.
+// Sunucunun yazdığı RETURNS_ kayıtlarından ayrı tutulur (sunucu taraması notu silmesin): RT_NOTES = { "mktId:id": { cat, text, at } }
+let _rtNotes = {};
+const RT_NOTE_CATS = { com: '.com açılmadı', cosity: 'Cosity kaydı yok', other: 'Not' };
+const RT_NOTE_PRESETS = {
+  com: ['Müşteri ürünü göndermedi', 'Ürün depoda bekliyor', '.com iade süresi geçti', 'Amazon iadeyi kabul etmiyor', 'Ürün hasarlı / eksik', 'Müşteri iadeden vazgeçti'],
+  cosity: ['Takip no yok', 'Etiket gelmedi', 'Cosity hata verdi', 'Ürün başka depoya gitti', 'Kargo depoya ulaşmadı'],
+  other: [],
+};
+const rtNote = r => _rtNotes[rtSelKey(r)] || null;
+async function loadRtNotes() {
+  try { const v = await sbGet('RT_NOTES'); _rtNotes = (v && typeof v === 'object') ? v : (typeof v === 'string' ? JSON.parse(v || '{}') : {}); }
+  catch (_) {}
+}
 let _rtLoadedOnce = false, _rtDirtyFlushAt = 0;
 async function loadReturns(only = null) {
   const all = (CFG.mkts && CFG.mkts.length) ? CFG.mkts : [];
@@ -5283,7 +5362,7 @@ async function loadReturns(only = null) {
     if (!_rtStores[mktId]) { try { _rtStores[mktId] = await fetchStoreName(mktId); } catch (e) { _rtStores[mktId] = mktId; } }
   }));
   _rtData = next;
-  if (!only) _rtLoadedOnce = true;
+  if (!only) { await loadRtNotes(); _rtLoadedOnce = true; }
   refreshReturnsBadge();
 }
 
@@ -5362,6 +5441,7 @@ const RT_VIEWS = [
   ['ATTN',           'Dikkat gerekiyor',          '#fb923c', rtNeedsAttn],
   ['UNCHECKED',      'Kontrol edilmedi',          '#64748b', r => ['UNCHECKED', 'ERROR'].includes(rtVerdict(r).key)],
   ['CANCELLED',      '.com sipariş iptal',        '#475569', r => rtVerdict(r).key === 'CANCELLED'],
+  ['NOTED',          'Notlu iadeler',             '#eab308', r => !!rtNote(r)],
   ['OPEN',           'Açık tutar',                '#7c3aed', r => ['NO_RETURN', 'RETURN_STARTED'].includes(rtVerdict(r).key)],
   ['DISMISSED',      'Silinenler',                '#334155', () => true],
 ];
@@ -5469,10 +5549,28 @@ function rtSidebarHtml(all) {
     </div>`;
 }
 
+// Telefon: görünümler ve mağazalar listenin üstünde kaydırılabilir çipler olarak hep görünür
+function rtMobileChipsHtml(all) {
+  const scoped = _rtMkt ? all.filter(r => r.mktId === _rtMkt) : all;
+  const dismissedN = rtAllRecords(true).filter(r => !_rtMkt || r.mktId === _rtMkt).length;
+  const views = RT_VIEWS.filter(v => v[0] !== 'OPEN').map(([k, l, dot, fn]) => {
+    const n = k === 'DISMISSED' ? dismissedN : scoped.filter(fn).length;
+    if (!n && !['all', 'NO_RETURN', 'SELLER_NONE', 'RETURN_STARTED', 'REFUNDED'].includes(k) && _rtStatus !== k) return '';
+    return `<button class="rt-chip${_rtStatus === k ? ' on' : ''}" onclick="rtSetView('${k}')"><span class="d" style="background:${dot}"></span>${l}<span class="c">${n}</span></button>`;
+  }).join('');
+  const mkts = Object.keys(_rtData).sort((a, b) => all.filter(r => r.mktId === b).length - all.filter(r => r.mktId === a).length);
+  const stores = `<button class="rt-chip${!_rtMkt ? ' on' : ''}" onclick="rtSetFilter('_rtMkt','')">🌍 Tüm mağazalar<span class="c">${all.length}</span></button>` +
+    mkts.map(m => { const n = all.filter(r => r.mktId === m).length;
+      return `<button class="rt-chip${_rtMkt === m ? ' on' : ''}" onclick="rtSetFilter('_rtMkt','${m}')">${_rtEsc(_rtStores[m] || m)}<span class="c">${n}</span></button>`; }).join('');
+  return `<div class="rt-chiprow">${views}</div><div class="rt-chiprow">${stores}</div>`;
+}
+
 function renderReturnsPanel() {
   const all  = rtAllRecords();
   const scoped = _rtMkt ? all.filter(r => r.mktId === _rtMkt) : all;
   document.getElementById('rt-sb').innerHTML = rtSidebarHtml(all);
+  const mc = document.getElementById('rt-mchips');
+  if (mc) { mc.innerHTML = rtMobileChipsHtml(all); mc.querySelectorAll('.rt-chip.on').forEach(e => { e.parentNode.scrollLeft = Math.max(0, e.offsetLeft - 12); }); }
 
   const metas = Object.entries(_rtData).map(([m, d]) => ({ mktId: m, ...(d && d._meta) }));
   const lastScan = Math.max(0, ...metas.map(m => m.lastScanAt || 0));
@@ -5546,7 +5644,7 @@ function rtFiltered(ignoreTab = false) {
   else if (_rtCos !== 'all') list = list.filter(r => rtCos(r) === _rtCos);
   if (_rtDeppo !== 'all') list = list.filter(r => rtDeppoInv(r) === _rtDeppo);
   const q = _rtSearch.trim().toLowerCase();
-  if (q) list = list.filter(r => [r.sid, r.buyerOrderId, r.asin, r.trackingNumber, r.rmaNumber, r.amazon?.rmaId, r.amzApi?.rma, r.amzApi?.trackingId, r.carrier, _rtStores[r.mktId], rtCosRs(r.cosity), r.deppo?.inv?.barcode]
+  if (q) list = list.filter(r => [r.sid, r.buyerOrderId, r.asin, r.trackingNumber, r.rmaNumber, r.amazon?.rmaId, r.amzApi?.rma, r.amzApi?.trackingId, r.carrier, _rtStores[r.mktId], rtCosRs(r.cosity), r.deppo?.inv?.barcode, rtNote(r)?.text]
     .some(v => v && String(v).toLowerCase().includes(q)));
   if (!ignoreTab && _rtTab !== 'all') list = list.filter(r => rtTabKey(r) === _rtTab);
   const created = r => _rtTs(r.createDate);
@@ -5605,6 +5703,50 @@ function renderReturnsList(keep = false) {
   renderReturnsDetail();
 }
 
+function rtNoteLine(r) {
+  const n = rtNote(r); if (!n || !n.text) return '';
+  return `<div class="rt-note-line" title="${_rtEsc(n.text)}">📝 <b>${_rtEsc(RT_NOTE_CATS[n.cat] || 'Not')}:</b> ${_rtEsc(n.text)}</div>`;
+}
+function rtNoteSecHtml(r) {
+  const n = rtNote(r) || {};
+  const k = _rtEsc(rtSelKey(r));
+  const cat = n.cat || (rtComRef(r) === 'NOT_OPENED' ? 'com' : ['MISSING', 'ERROR', 'UNKNOWN'].includes(rtCos(r)) || rtCosNoLabel(r) ? 'cosity' : 'other');
+  const presets = (RT_NOTE_PRESETS[cat] || []).map(t => `<button class="rt-npre" onclick="rtNotePreset('${_rtEsc(t)}')">${_rtEsc(t)}</button>`).join('');
+  return `<div class="rt-sec rt-notesec"><h4>📝 Not${n.at ? `<span class="rt-nat">${_rtAgo(n.at)}</span>` : ''}</h4>
+    <div class="rt-ncats">${Object.entries(RT_NOTE_CATS).map(([c, l]) => `<button class="rt-ncat${c === cat ? ' on' : ''}" onclick="rtNoteCat('${c}')">${l}</button>`).join('')}</div>
+    <input type="hidden" id="rt-note-cat" value="${cat}">
+    <div class="rt-npres" id="rt-note-pres">${presets}</div>
+    <textarea id="rt-note-txt" class="rt-ntxt" rows="2" placeholder="Neden? (ör. müşteri ürünü göndermedi, takip no yok…)">${_rtEsc(n.text || '')}</textarea>
+    <div class="rt-nact"><button class="rt-btn sm primary" onclick="rtSaveNote('${k}',this)">💾 Notu kaydet</button>${n.text ? `<button class="rt-btn sm" onclick="rtSaveNote('${k}',this,true)">Notu sil</button>` : ''}</div>
+  </div>`;
+}
+function rtNoteCat(c) {
+  document.getElementById('rt-note-cat').value = c;
+  document.querySelectorAll('.rt-ncat').forEach(b => b.classList.toggle('on', b.getAttribute('onclick').includes(`'${c}'`)));
+  document.getElementById('rt-note-pres').innerHTML = (RT_NOTE_PRESETS[c] || []).map(t => `<button class="rt-npre" onclick="rtNotePreset('${_rtEsc(t)}')">${_rtEsc(t)}</button>`).join('');
+}
+function rtNotePreset(t) {
+  const ta = document.getElementById('rt-note-txt'); if (!ta) return;
+  ta.value = ta.value.trim() ? `${ta.value.trim()} · ${t}` : t; ta.focus();
+}
+async function rtSaveNote(key, btn, remove = false) {
+  const text = remove ? '' : (document.getElementById('rt-note-txt')?.value || '').trim();
+  const cat = document.getElementById('rt-note-cat')?.value || 'other';
+  if (!remove && !text) { showToast('Not boş — bir neden yaz veya hazır seçeneklerden birini seç', 'error'); return; }
+  if (btn) btn.disabled = true;
+  try {
+    // Başka cihazdan eklenen notları ezmemek için en güncel hali okuyup yalnız bu iadeyi değiştir
+    await loadRtNotes();
+    const next = { ..._rtNotes };
+    if (remove) delete next[key]; else next[key] = { cat, text: text.slice(0, 500), at: Date.now() };
+    await sbPut('RT_NOTES', next);
+    _rtNotes = next;
+    showToast(remove ? 'Not silindi' : 'Not kaydedildi');
+    renderReturnsPanel();
+  } catch (e) { showToast('Not kaydedilemedi: ' + e.message, 'error'); }
+  finally { if (btn) btn.disabled = false; }
+}
+
 function rtRowHtml(r) {
   const age = rtAgeDays(r);
   const late = rtComRef(r) === 'NOT_OPENED' && age !== null && age >= RT_ALERT_DAYS;
@@ -5618,7 +5760,7 @@ function rtRowHtml(r) {
     <td onclick="event.stopPropagation()"><input type="checkbox" class="rt-cb" ${_rtSel.has(k) ? 'checked' : ''} onchange="rtToggleSel(${idq},this.checked)"></td>
     <td class="c-prod"><div class="rt-prod">${r.imageUrl ? `<img class="rt-im" src="${_rtEsc(r.imageUrl)}" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="rt-im"></div>'}
       <div style="min-width:0"><div class="rt-oid">${_rtEsc(r.sid)}</div>
-      <div class="rt-sub2">${flag ? `<span class="rt-flag">${flag}</span>` : ''}${_rtEsc(r.asin || '')}${r.carrier ? ` · ${_rtEsc(r.carrier)}` : ''}${r.buyerOrderId ? '' : ' · <span style="color:#e11d48">buyer yok</span>'}</div></div></div></td>
+      <div class="rt-sub2">${flag ? `<span class="rt-flag">${flag}</span>` : ''}${_rtEsc(r.asin || '')}${r.carrier ? ` · ${_rtEsc(r.carrier)}` : ''}${r.buyerOrderId ? '' : ' · <span style="color:#e11d48">buyer yok</span>'}</div>${rtNoteLine(r)}</div></div></td>
     <td class="c-st">${sts[0]}</td><td class="c-st">${sts[1]}</td><td class="c-st">${sts[2]}</td><td class="c-st">${sts[3]}</td>
     <td class="c-sts">${sts.map((h, i) => />—<\/span>$/.test(h) ? '' : h.replace('">', `"><small style="opacity:.65;font-weight:700">${['.com', 'Satıcı', '.com para', 'Depo'][i]}</small>`)).join('')}</td>
     <td class="rt-mon c-mon">${amt != null ? _rtMoney(amt) : '—'}</td>
@@ -5632,13 +5774,26 @@ function rtOpenRow(mktId, id) {
   document.getElementById(`rt-row-${mktId}-${id}`)?.classList.add('open');
   renderReturnsDetail();
   const dp = document.getElementById('rt-detail'); if (dp) dp.scrollTop = 0;
+  // Dar ekranda detay tam ekran açılır: telefonun geri tuşu / geri hareketi detayı kapatsın
+  if (window.innerWidth <= 1100 && !(history.state && history.state.rtDetail)) {
+    try { history.pushState({ rtDetail: 1 }, ''); } catch (_) {}
+  }
 }
 function rtCloseDetail() {
-  _rtOpen = window.innerWidth > 1100 ? _rtOpen : null;
   if (window.innerWidth > 1100) return;   // geniş ekranda panel hep açık
+  if (history.state && history.state.rtDetail) { history.back(); return; }  // popstate kapatır
+  _rtCloseDetailNow();
+}
+function _rtCloseDetailNow() {
+  if (window.innerWidth > 1100) return;
+  _rtOpen = null;
   document.querySelectorAll('#rt-list .rt-row.open').forEach(e => e.classList.remove('open'));
   document.getElementById('rt-app')?.classList.add('nodet');
 }
+window.addEventListener('popstate', () => {
+  const app = document.getElementById('rt-app');
+  if (app && !app.classList.contains('nodet')) _rtCloseDetailNow();
+});
 function renderReturnsDetail() {
   const app = document.getElementById('rt-app'), dp = document.getElementById('rt-detail');
   if (!app || !dp) return;
@@ -5649,7 +5804,15 @@ function renderReturnsDetail() {
     app.classList.toggle('nodet', window.innerWidth <= 1100 || !all.length);
     return;
   }
+  // Yazılmakta olan not, arka plandaki yenilemede kaybolmasın
+  const ta = document.getElementById('rt-note-txt');
+  const keep = ta && dp.dataset.k === _rtOpen && ta.value !== (rtNote(r)?.text || '') ? { v: ta.value, c: document.getElementById('rt-note-cat')?.value, f: document.activeElement === ta } : null;
   dp.innerHTML = rtDetailHtml(r);
+  dp.dataset.k = _rtOpen;
+  if (keep) {
+    if (keep.c) rtNoteCat(keep.c);
+    const t2 = document.getElementById('rt-note-txt'); if (t2) { t2.value = keep.v; if (keep.f) t2.focus(); }
+  }
   app.classList.remove('nodet');
 }
 
@@ -5687,6 +5850,7 @@ function rtDetailHtml(r) {
 
   return `
   <div class="rt-dh">
+    <button class="rt-back" onclick="rtCloseDetail()">← İadeler</button>
     <div class="r1">${flag ? `<span class="rt-flag">${flag}</span>` : ''}<span>${_rtEsc(store)} · ${r.source === 'amazon' ? 'Amazon API' : 'SF'}</span><button class="x" onclick="rtCloseDetail()" title="Kapat">✕</button></div>
     <h2 title="Kopyala" onclick="rtCopy('${_rtEsc(r.sid)}')">${_rtEsc(r.sid)}</h2>
     <div class="bid">Buyer ${r.buyerOrderId ? `<b title="Kopyala" onclick="rtCopy('${_rtEsc(r.buyerOrderId)}')">${_rtEsc(r.buyerOrderId)}</b>` : '<span style="color:#e11d48">—</span>'}${r.asin ? ` · ASIN ${_rtEsc(r.asin)}${(r.products || []).length > 1 ? ` +${r.products.length - 1}` : ''}` : ''}</div>
@@ -5700,6 +5864,7 @@ function rtDetailHtml(r) {
       ${r.dismissed ? '' : `<button class="rt-btn sm danger" onclick="if(confirm('${_rtEsc(r.sid)} iadesi panelden silinsin mi?\\n(Bir daha kontrol edilmez. Silinenler\\'den geri alınabilir.)'))dismissReturns([{mktId:'${r.mktId}',id:'${_rtEsc(String(r.id))}'}])">🗑 Sil</button>`}
     </div>
   </div>
+  ${rtNoteSecHtml(r)}
   <div class="rt-sec"><h4>Para</h4><div class="rt-kv">
     <span class="k">Sipariş tutarı</span><b>${a.grandTotal != null ? _rtMoney(a.grandTotal) : '—'}</b>
     <span class="k">Satıcı iadesi</span><span style="font-weight:600;color:${sel === 'DONE' ? '#047857' : sel === 'NONE' ? '#b45309' : 'var(--text3)'}">${sel === 'DONE' ? `Yapıldı · ${_rtMoney(rtSellerAmt(r))}` : sel === 'NONE' ? 'Yapılmadı · $0.00' : 'Bilinmiyor (Amazon iade raporunda yok)'}</span>
@@ -5903,7 +6068,7 @@ async function dismissReturns(items, restore = false) {
 
 function exportReturnsCsv() {
   const rows = rtFiltered();
-  const head = ['Mağaza','Seller Order','Buyer Order','ASIN','SF İade Tarihi','SF Süreç','Kargo','Takip No','SF RMA','SF Ücret','SF Ödendi','Depoya Ulaştı','Depodan Çıktı','.com Durum','.com Başlık','.com RMA','Sipariş Tutarı','İade Tutarı','Kısmi','.com İade Aşaması','Aşama Tarihi','.com Uyarı','İade Nedeni','.com Kontrol','Gün'];
+  const head = ['Mağaza','Seller Order','Buyer Order','ASIN','SF İade Tarihi','SF Süreç','Kargo','Takip No','SF RMA','SF Ücret','SF Ödendi','Depoya Ulaştı','Depodan Çıktı','.com Durum','.com Başlık','.com RMA','Sipariş Tutarı','İade Tutarı','Kısmi','.com İade Aşaması','Aşama Tarihi','.com Uyarı','İade Nedeni','.com Kontrol','Gün','Not Türü','Not'];
   const q = v => { const s = String(v ?? ''); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const lines = [head.join(';')].concat(rows.map(r => {
     const a = r.amazon || {};
@@ -5914,6 +6079,7 @@ function exportReturnsCsv() {
       rtVerdict(r).label, a.statusTitle, a.rmaId, a.grandTotal, a.refundTotal, a.partial ? 'Evet' : '',
       a.tracking?.stage || '', a.tracking?.stageDate || '', a.tracking?.banner || '', a.tracking?.reason || '',
       _rtDate(a.checkedAt, true), rtAgeDays(r),
+      rtNote(r) ? (RT_NOTE_CATS[rtNote(r).cat] || 'Not') : '', rtNote(r)?.text || '',
     ].map(q).join(';');
   }));
   const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -5937,6 +6103,7 @@ function flushRealtimeKeys() {
   if (main.size) refreshAll(main).catch(() => {});
   const finMkts = keys.filter(k => /^AMZ_FIN_\d+$/.test(k)).map(k => k.slice(8));
   if (finMkts.length && typeof _profitPanelOpen !== 'undefined' && _profitPanelOpen) loadAmzFin(finMkts).then(renderProfitPanel).catch(() => {});
+  if (keys.includes('RT_NOTES') && _rtPanelOpen) loadRtNotes().then(renderReturnsPanel).catch(() => {});
   const rtMkts = keys.filter(k => /^RETURNS_\d+$/.test(k)).map(k => k.slice(8));
   if (!rtMkts.length) return;
   if (_rtPanelOpen) loadReturns(rtMkts).then(renderReturnsPanel).catch(() => {});
