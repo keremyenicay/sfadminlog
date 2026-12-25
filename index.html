@@ -1446,6 +1446,34 @@ td{padding:11px 16px;}
   .sw-page .sw-head .rt-crumb{display:none;}
   #search-view .search-inner{padding:12px;}
 }
+
+/* İadeler — telefon */
+.rt-mchips,.rt-back{display:none;}
+@media (max-width:760px){
+  #returns-view .rt-btn.rt-menu-btn{display:none;}
+  #returns-view .rt-app.sbopen .rt-sb{transform:translateX(-105%);}
+  .rt-mchips{display:flex;flex-direction:column;gap:6px;padding:10px 0 2px;background:#fff;border-bottom:1px solid var(--rt-line2);}
+  .rt-chiprow{display:flex;gap:6px;overflow-x:auto;padding:0 12px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .rt-chiprow::-webkit-scrollbar{display:none;}
+  .rt-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:1px solid var(--rt-line);border-radius:999px;background:#fff;color:var(--text2);font:600 12.5px var(--sans);white-space:nowrap;cursor:pointer;}
+  .rt-chip .d{width:7px;height:7px;border-radius:50%;}
+  .rt-chip .c{font-size:11px;color:var(--text3);background:#f1f5f9;border-radius:999px;padding:1px 7px;}
+  .rt-chip.on{background:var(--rt-acc2);border-color:#c7d2fe;color:#3730a3;}
+  .rt-chip.on .c{background:#e0e7ff;color:#3730a3;}
+  #returns-view .rt-bar{flex-wrap:wrap;overflow:visible;gap:6px;}
+  #returns-view .rt-bar .rt-search{flex:1 1 100%;min-width:0;}
+  #returns-view .rt-bar .rt-select{flex:1 1 calc(50% - 3px);min-width:0;max-width:none;font-size:12.5px;}
+  #returns-view .rt-bar .sp{display:none;}
+  #returns-view .rt-dp{top:calc(52px + var(--safe-top));width:100%;box-shadow:none;}
+  #returns-view .rt-main2{overflow-y:auto;-webkit-overflow-scrolling:touch;border-right:0;}
+  #returns-view .rt-tbl{flex:none;overflow:visible;min-height:auto;}
+  #returns-view .rt-top2{position:sticky;top:0;z-index:4;background:#fff;}
+  #returns-view .rt-foot2{position:sticky;bottom:0;z-index:4;background:#fff;}
+  #returns-view .rt-app:not(.nodet) .rt-scrim{display:none;}
+  #returns-view .rt-dh{padding:10px 16px 12px;}
+  #returns-view .rt-dh .x{display:none;}
+  .rt-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;height:34px;padding:0 12px;border:1px solid var(--rt-line);border-radius:9px;background:#fff;font:600 13px var(--sans);color:var(--text);cursor:pointer;}
+}
 </style>
 </head>
 <body data-view="orders">
@@ -1657,6 +1685,7 @@ td{padding:11px 16px;}
       </div>
       <div class="rt-kpis" id="rt-cards"></div>
       <div id="rt-banner"></div>
+      <div class="rt-mchips" id="rt-mchips"></div>
       <div class="rt-bar">
         <input id="rt-search" class="rt-search" type="text" placeholder="🔎 Seller / Buyer ID, ASIN, takip no, RMA…" autocomplete="off" autocorrect="off" autocapitalize="off" oninput="_rtSearch=this.value;renderReturnsList()">
         <select class="rt-select" id="rt-f-com" onchange="rtSetFilter('_rtComRef',this.value)">
@@ -3126,6 +3155,7 @@ const APP_TOGGLE = { msg: () => toggleMsgPanel(), profit: () => toggleProfitPane
 const APP_TITLE = { watch: 'Mağaza takibi', orders: 'Siparişler', msg: 'Mesajlar', profit: 'Kâr raporu', search: 'Sipariş ara', returns: 'İadeler' };
 function appGo(v) {
   document.body.classList.remove('sbopen');
+  if (history.state && history.state.rtDetail) { try { history.replaceState(null, ''); } catch (_) {} _rtCloseDetailNow(); }
   if (v === 'settings') { openSettings(); return; }
   if (typeof _swOpen !== 'undefined' && _swOpen && v !== 'watch') closeStoreWatch();
   if (v === 'watch') { openStoreWatch(); appSync(); return; }
@@ -5487,10 +5517,27 @@ function rtSidebarHtml(all) {
     </div>`;
 }
 
+// Telefon: görünümler ve mağazalar listenin üstünde kaydırılabilir çipler olarak hep görünür
+function rtMobileChipsHtml(all) {
+  const scoped = _rtMkt ? all.filter(r => r.mktId === _rtMkt) : all;
+  const dismissedN = rtAllRecords(true).filter(r => !_rtMkt || r.mktId === _rtMkt).length;
+  const views = RT_VIEWS.filter(v => v[0] !== 'OPEN').map(([k, l, dot, fn]) => {
+    const n = k === 'DISMISSED' ? dismissedN : scoped.filter(fn).length;
+    if (!n && !['all', 'NO_RETURN', 'SELLER_NONE', 'RETURN_STARTED', 'REFUNDED'].includes(k) && _rtStatus !== k) return '';
+    return `<button class="rt-chip${_rtStatus === k ? ' on' : ''}" onclick="rtSetView('${k}')"><span class="d" style="background:${dot}"></span>${l}<span class="c">${n}</span></button>`;
+  }).join('');
+  const mkts = Object.keys(_rtData).sort((a, b) => all.filter(r => r.mktId === b).length - all.filter(r => r.mktId === a).length);
+  const stores = `<button class="rt-chip${!_rtMkt ? ' on' : ''}" onclick="rtSetFilter('_rtMkt','')">🌍 Tüm mağazalar<span class="c">${all.length}</span></button>` +
+    mkts.map(m => { const n = all.filter(r => r.mktId === m).length;
+      return `<button class="rt-chip${_rtMkt === m ? ' on' : ''}" onclick="rtSetFilter('_rtMkt','${m}')">${_rtEsc(_rtStores[m] || m)}<span class="c">${n}</span></button>`; }).join('');
+  return `<div class="rt-chiprow">${views}</div><div class="rt-chiprow">${stores}</div>`;
+}
+
 function renderReturnsPanel() {
   const all  = rtAllRecords();
   const scoped = _rtMkt ? all.filter(r => r.mktId === _rtMkt) : all;
   document.getElementById('rt-sb').innerHTML = rtSidebarHtml(all);
+  const mc = document.getElementById('rt-mchips'); if (mc) mc.innerHTML = rtMobileChipsHtml(all);
 
   const metas = Object.entries(_rtData).map(([m, d]) => ({ mktId: m, ...(d && d._meta) }));
   const lastScan = Math.max(0, ...metas.map(m => m.lastScanAt || 0));
@@ -5650,13 +5697,26 @@ function rtOpenRow(mktId, id) {
   document.getElementById(`rt-row-${mktId}-${id}`)?.classList.add('open');
   renderReturnsDetail();
   const dp = document.getElementById('rt-detail'); if (dp) dp.scrollTop = 0;
+  // Dar ekranda detay tam ekran açılır: telefonun geri tuşu / geri hareketi detayı kapatsın
+  if (window.innerWidth <= 1100 && !(history.state && history.state.rtDetail)) {
+    try { history.pushState({ rtDetail: 1 }, ''); } catch (_) {}
+  }
 }
 function rtCloseDetail() {
-  _rtOpen = window.innerWidth > 1100 ? _rtOpen : null;
   if (window.innerWidth > 1100) return;   // geniş ekranda panel hep açık
+  if (history.state && history.state.rtDetail) { history.back(); return; }  // popstate kapatır
+  _rtCloseDetailNow();
+}
+function _rtCloseDetailNow() {
+  if (window.innerWidth > 1100) return;
+  _rtOpen = null;
   document.querySelectorAll('#rt-list .rt-row.open').forEach(e => e.classList.remove('open'));
   document.getElementById('rt-app')?.classList.add('nodet');
 }
+window.addEventListener('popstate', () => {
+  const app = document.getElementById('rt-app');
+  if (app && !app.classList.contains('nodet')) _rtCloseDetailNow();
+});
 function renderReturnsDetail() {
   const app = document.getElementById('rt-app'), dp = document.getElementById('rt-detail');
   if (!app || !dp) return;
@@ -5705,6 +5765,7 @@ function rtDetailHtml(r) {
 
   return `
   <div class="rt-dh">
+    <button class="rt-back" onclick="rtCloseDetail()">← İadeler</button>
     <div class="r1">${flag ? `<span class="rt-flag">${flag}</span>` : ''}<span>${_rtEsc(store)} · ${r.source === 'amazon' ? 'Amazon API' : 'SF'}</span><button class="x" onclick="rtCloseDetail()" title="Kapat">✕</button></div>
     <h2 title="Kopyala" onclick="rtCopy('${_rtEsc(r.sid)}')">${_rtEsc(r.sid)}</h2>
     <div class="bid">Buyer ${r.buyerOrderId ? `<b title="Kopyala" onclick="rtCopy('${_rtEsc(r.buyerOrderId)}')">${_rtEsc(r.buyerOrderId)}</b>` : '<span style="color:#e11d48">—</span>'}${r.asin ? ` · ASIN ${_rtEsc(r.asin)}${(r.products || []).length > 1 ? ` +${r.products.length - 1}` : ''}` : ''}</div>
